@@ -1,7 +1,7 @@
 use laravel::head::Head;
 use laravel::prelude::*;
 
-use crate::http::handlers::{archive, feed, home, images, llms, posts, sitemap};
+use crate::http::handlers::{archive, feed, home, images, llms, now_playing, posts, sitemap};
 
 pub fn routes(route: &mut Router) {
     route.get("/", home::show);
@@ -37,6 +37,7 @@ pub fn routes(route: &mut Router) {
             .description("What this site is built out of, and why each piece is here."),
     );
 
+    route.get("/now-playing", now_playing::show);
     route.get("/rss.xml", feed::show);
     route.get("/sitemap.xml", sitemap::show);
     route.get("/llms.txt", llms::show);

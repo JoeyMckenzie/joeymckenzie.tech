@@ -1,5 +1,6 @@
 mod import_posts;
 mod inspire;
+mod spotify_authorize;
 
 use laravel::schedule::{self, Schedule};
 

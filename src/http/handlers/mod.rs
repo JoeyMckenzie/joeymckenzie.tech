@@ -4,5 +4,6 @@ pub mod feed;
 pub mod home;
 pub mod images;
 pub mod llms;
+pub mod now_playing;
 pub mod posts;
 pub mod sitemap;

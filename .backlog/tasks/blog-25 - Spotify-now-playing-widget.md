@@ -1,10 +1,11 @@
 ---
 id: BLOG-25
 title: Spotify now-playing widget
-status: To Do
+status: In Progress
 assignee:
   - '@amp'
 created_date: '2026-12-02T22:52:29Z'
+updated_date: '2026-12-02T23:33:14Z'
 labels:
   - backend
   - frontend
@@ -29,7 +30,13 @@ Bring back the Spotify now-playing flair from the archive/laravel-again-v2 branc
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 spotify:authorize mints a refresh token through the OAuth code flow
-- [ ] #2 The now-playing endpoint is cached ~30s and returns null on nothing playing or errors
-- [ ] #3 The footer shows the current track or 'not listening', styled like the rest of the site
-- [ ] #4 Spotify calls are faked in tests; no test hits the real API
+- [x] #2 The now-playing endpoint is cached ~30s and returns null on nothing playing or errors
+- [x] #3 The footer shows the current track or 'not listening', styled like the rest of the site
+- [x] #4 Spotify calls are faked in tests; no test hits the real API
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Shipped: src/spotify.rs (token refresh cached 50m, player read; 204/paused/errors -> null), GET /now-playing (cached 30s), spotify:authorize (loopback 127.0.0.1:8888/callback, state check), footer NowPlaying widget polling every 30s. Tests in tests/spotify.rs and now-playing.test.tsx. Remaining: AC #1 needs Joey's live run of spotify:authorize with real credentials.
+<!-- SECTION:NOTES:END -->

@@ -2,6 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 import { Link } from '@inertiajs/react';
 
 import { breakpoints, colors, fonts, text, tracking } from '@/tokens.stylex';
+import { NowPlaying } from '@/components/now-playing';
 import { SocialLinks } from '@/components/social-links';
 import { site } from '@/site';
 
@@ -39,6 +40,9 @@ const styles = stylex.create({
         letterSpacing: tracking.label,
         textTransform: 'lowercase',
     },
+    // Its own row above the attribution, so a long track title truncates
+    // instead of pushing the links and icons onto extra lines.
+    nowPlaying: { flexBasis: '100%', minWidth: 0 },
     // Amber, like the punctuation in the display headings -- the separators are
     // the only mark in the footer, so they are where the motif lands here.
     slash: { paddingInline: 4, color: colors.primary, opacity: 0.6 },
@@ -60,6 +64,9 @@ export function SiteFooter() {
     return (
         <footer {...stylex.props(styles.footer)}>
             <div {...stylex.props(styles.inner)}>
+                <div {...stylex.props(styles.nowPlaying)}>
+                    <NowPlaying />
+                </div>
                 <nav aria-label="Footer" {...stylex.props(styles.line)}>
                     <span>
                         &copy; {year} {site.author}

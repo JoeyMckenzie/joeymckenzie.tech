@@ -45,6 +45,8 @@ A post with no `published_at` (a draft) or a future one is hidden and 404s. Each
 
 Laravel Cloud builds with `cargo build --release` and `npm ci && npm run build`, and deploys with `<binary> migrate --force && <binary> posts:import`. Attach the R2-backed object storage bucket as a public disk named `public`, and set `TRUSTED_PROXIES=*`. Local Postgres, CI, and Cloud all run Postgres 19.
 
+The footer's Spotify now-playing widget polls `GET /now-playing` (`src/spotify.rs`, cached 30 seconds) and needs `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, and `SPOTIFY_REFRESH_TOKEN` locally and as Laravel Cloud secrets; without them it shows "not listening". Mint the refresh token with `cargo run -- spotify:authorize`, after registering the `http://127.0.0.1:8888/callback` redirect URI on the Spotify app. Tests fake Spotify with `client::fake()`; never call it for real.
+
 ## Conventions
 
 - Check the installed framework docs first. Never guess Laravel for Rust APIs from Laravel PHP or other Rust frameworks—use the `writing-laravel-rust-apps` skill to locate and read the exact Markdown docs for the installed `laravel-rust` version.
