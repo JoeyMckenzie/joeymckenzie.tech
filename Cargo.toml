@@ -18,6 +18,17 @@ thiserror = "2"
 tokio = { version = "1", features = ["fs", "io-util", "macros"] }
 tracing = "0.1"
 
+[dev-dependencies]
+tempfile = "3"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+# Handlers return laravel::Result by design; an `# Errors` doc on each adds noise, not safety.
+missing_errors_doc = "allow"
+
 # Line tables keep panic and backtrace locations while making builds faster and binaries smaller.
 [profile.dev]
 debug = "line-tables-only"

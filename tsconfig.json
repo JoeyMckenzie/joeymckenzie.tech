@@ -10,10 +10,19 @@
         "esModuleInterop": true,
         "skipLibCheck": true,
         "forceConsistentCasingInFileNames": true,
-        "types": ["vite/client", "node", "@vgpu/wgsl/wgsl-types"],
+        "allowImportingTsExtensions": true,
+        "types": ["vite/client", "node"],
         "paths": {
             "@/*": ["./resources/js/*"]
         }
     },
-    "include": ["resources/js/**/*.ts", "resources/js/**/*.tsx", "vite.config.ts"]
+    "include": [
+        "resources/js/**/*.ts",
+        "resources/js/**/*.tsx",
+        "scripts/**/*.ts",
+        "e2e/**/*.ts",
+        "vite.config.ts",
+        "playwright.config.ts",
+        "astryx-themes.ts"
+    ]
 }

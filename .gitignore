@@ -15,3 +15,14 @@
 # Local environment
 .env
 /.cargo/config.local.toml
+
+# Rendered post manifest from `npm run content:build`
+/bootstrap/content
+
+# Playwright output
+/test-results
+/playwright-report
+/blob-report
+
+# Amp orb portal links
+/.amp/portals/*

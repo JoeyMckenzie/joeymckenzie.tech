@@ -1,0 +1,45 @@
+import { HStack } from '@astryxdesign/core/HStack';
+import { List, ListItem } from '@astryxdesign/core/List';
+import { Text } from '@astryxdesign/core/Text';
+import { Timestamp } from '@astryxdesign/core/Timestamp';
+import { Token } from '@astryxdesign/core/Token';
+import { VStack } from '@astryxdesign/core/VStack';
+
+import type { Post, Tag } from '@/types/models';
+
+const PostDate = ({ post }: { post: Post }) => (
+    // Posts are dated, not timed: they publish at midnight UTC, so render the day in UTC.
+    <Timestamp value={post.published_at} format="date" timezoneID="UTC" hasTooltip={false} />
+);
+
+/** A post's tags. Linked tags go to the tag's page; inside a linked row they'd nest links, so rows pass `isLinked={false}`. */
+const TagList = ({ tags, isLinked = true }: { tags: Tag[]; isLinked?: boolean }) =>
+    tags.length > 0 && (
+        <HStack gap={1} wrap="wrap">
+            {tags.map((tag) => (
+                <Token key={tag.id} size="sm" label={tag.slug} href={isLinked ? `/tags/${tag.slug}` : undefined} />
+            ))}
+        </HStack>
+    );
+
+const PostList = ({ posts }: { posts: Post[] }) => (
+    <List hasDividers edge="flush">
+        {posts.map((post) => (
+            <ListItem
+                key={post.id}
+                href={`/blog/${post.slug}`}
+                align="first-line"
+                label={post.title}
+                description={
+                    <VStack gap={2}>
+                        <Text type="supporting">{post.description}</Text>
+                        <TagList tags={post.tags} isLinked={false} />
+                    </VStack>
+                }
+                endContent={<PostDate post={post} />}
+            />
+        ))}
+    </List>
+);
+
+export { PostDate, PostList, TagList };

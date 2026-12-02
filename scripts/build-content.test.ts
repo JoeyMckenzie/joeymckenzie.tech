@@ -1,0 +1,69 @@
+// @vitest-environment node
+import { describe, expect, it } from 'vite-plus/test';
+
+import { renderPost } from './build-content.ts';
+
+const post = (frontmatter: string, body = 'Hello.') => `---\n${frontmatter}\n---\n\n${body}\n`;
+const frontmatter = 'title: "Hello"\ndescription: "A post."\npubDate: 2025-02-13\ntags: [Rust, laravel]';
+
+// The first render loads Shiki's grammars and WASM engine, which can outlast the default 5s on a cold cache.
+describe('renderPost', { timeout: 30_000 }, () => {
+    it('highlights fenced code with Shiki in Tokyo Night', async () => {
+        const rendered = await renderPost('code.md', post(frontmatter, '```rust\nfn main() {}\n```'));
+
+        expect(rendered.html).toContain('<pre class="shiki tokyo-night"');
+        // Tokyo Night colors `fn` as a keyword; an unknown theme or missing language would leave it plain.
+        expect(rendered.html).toMatch(/<span style="color:#[0-9A-Fa-f]{6}[^"]*">fn<\/span>/);
+    });
+
+    it('falls back to plain text for a language Shiki does not know', async () => {
+        const rendered = await renderPost('unknown.md', post(frontmatter, '```notalanguage\nstill renders\n```'));
+
+        expect(rendered.html).toContain('still renders');
+    });
+
+    it('reads the slug, the date as a day, and lowercased tags', async () => {
+        const rendered = await renderPost('sharing-types.md', post(frontmatter));
+
+        expect(rendered).toMatchObject({
+            slug: 'sharing-types',
+            title: 'Hello',
+            published_on: '2025-02-13',
+            hero_image: null,
+            tags: ['rust', 'laravel'],
+            draft: false,
+        });
+    });
+
+    it('keeps a quoted date as written and marks drafts', async () => {
+        const rendered = await renderPost(
+            'draft.md',
+            post('title: "Hello"\ndescription: "A post."\npubDate: "2024-12-01"\ndraft: true'),
+        );
+
+        expect(rendered.published_on).toBe('2024-12-01');
+        expect(rendered.draft).toBe(true);
+        expect(rendered.tags).toEqual([]);
+    });
+
+    it('links headings by their slug and renders GitHub-flavored tables', async () => {
+        const rendered = await renderPost(
+            'gfm.md',
+            post(frontmatter, '## Getting started\n\n| a | b |\n| - | - |\n| 1 | 2 |'),
+        );
+
+        expect(rendered.html).toContain('<h2 id="getting-started"><a href="#getting-started">Getting started</a></h2>');
+        expect(rendered.html).toContain('<table>');
+    });
+
+    it('estimates reading time at 200 words a minute, rounding up', async () => {
+        expect((await renderPost('short.md', post(frontmatter, 'word '.repeat(10)))).reading_minutes).toBe(1);
+        expect((await renderPost('long.md', post(frontmatter, 'word '.repeat(401)))).reading_minutes).toBe(3);
+    });
+
+    it('refuses a post without a title', async () => {
+        await expect(renderPost('untitled.md', post('description: "A post."\npubDate: 2025-02-13'))).rejects.toThrow(
+            'untitled.md has no `title`',
+        );
+    });
+});

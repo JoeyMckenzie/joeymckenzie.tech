@@ -2,6 +2,7 @@ use laravel::Application;
 use laravel::foundation::ApplicationBuilder;
 
 /// Create a fresh application for tests, reading `.env.testing` or `.env` with the overrides below.
+#[must_use]
 pub fn create() -> Application {
     configure().create()
 }
@@ -11,6 +12,8 @@ pub fn configure() -> ApplicationBuilder {
         .for_testing(env!("CARGO_MANIFEST_DIR"))
         .with_envs([
             ("APP_ENV", "testing"),
+            ("APP_NAME", "joeymckenzie.tech"),
+            ("APP_URL", "http://localhost"),
             ("APP_DEBUG", "true"),
             ("BCRYPT_ROUNDS", "4"),
             ("BROADCAST_CONNECTION", "discard"),

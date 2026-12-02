@@ -1,0 +1,22 @@
+services:
+    app:
+        # Images in post HTML get absolute URLs from the public disk, so import with the portal's address before serving.
+        command: >-
+            export SERVER_PORT="$PORT" APP_URL="$PUBLIC_URL";
+            cargo run --quiet -- posts:import && cargo run
+        env:
+            # The portal terminates TLS and forwards the original scheme and client address.
+            TRUSTED_PROXIES: '*'
+        health: /up
+        portal:
+            url: /
+            title: Blog
+    backlog:
+        # Backlog.md's web board for the milestones, tasks, and issues in .backlog/. It has no auth, so it stays on
+        # 127.0.0.1 behind the portal's sign-in. The script proxies to the board, which otherwise rejects the portal's
+        # hostname.
+        command: node scripts/backlog-portal.ts
+        port: 6420
+        portal:
+            url: /
+            title: Backlog
