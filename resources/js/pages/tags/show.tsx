@@ -1,13 +1,23 @@
-import { Heading } from '@astryxdesign/core/Heading';
+import * as stylex from '@stylexjs/stylex';
 
-import { PostList } from '@/components/post-list';
+import { Main } from '@/components/main';
+import { PageHeader } from '@/components/page-header';
+import { PostCards } from '@/components/post-card';
 import { SiteLayout } from '@/layouts/site-layout';
 import type { Post, Tag } from '@/types/models';
 
+const styles = stylex.create({
+    list: { marginTop: 56 },
+});
+
 const Show = ({ tag, posts }: { tag: Tag; posts: Post[] }) => (
     <SiteLayout>
-        <Heading level={1}>Posts tagged “{tag.slug}”</Heading>
-        <PostList posts={posts} />
+        <Main>
+            <PageHeader heading={tag.slug} intro={`Everything I've written tagged ${tag.slug}, newest first.`} />
+            <div {...stylex.props(styles.list)}>
+                <PostCards posts={posts} />
+            </div>
+        </Main>
     </SiteLayout>
 );
 

@@ -1,11 +1,11 @@
-import { HStack } from '@astryxdesign/core/HStack';
-import { List, ListItem } from '@astryxdesign/core/List';
-import { Text } from '@astryxdesign/core/Text';
-import { Token } from '@astryxdesign/core/Token';
-import { VStack } from '@astryxdesign/core/VStack';
+import * as stylex from '@stylexjs/stylex';
 
-import { PageHeader, PageSection } from '@/components/page-header';
+import { Badge } from '@/components/badge';
+import { Main } from '@/components/main';
+import { PageHeader } from '@/components/page-header';
+import { SectionLabel } from '@/components/section-label';
 import { SiteLayout } from '@/layouts/site-layout';
+import { breakpoints, colors, fonts } from '@/tokens.stylex';
 
 const experience = [
     {
@@ -78,65 +78,92 @@ const skills = [
     },
 ];
 
-const Dates = ({ children }: { children: string }) => (
-    <Text type="supporting" color="secondary" textWrap="nowrap">
-        {children}
-    </Text>
-);
+const styles = stylex.create({
+    skill: { fontFamily: fonts.mono },
+    intro: { marginTop: 32, maxWidth: '42rem', color: colors.mutedForeground },
+    section: { marginTop: 64, display: 'flex', flexDirection: 'column', gap: 24 },
+    stack: { display: 'flex', flexDirection: 'column', gap: 24 },
+    entry: {
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 8,
+        borderInlineStartWidth: 1,
+        borderInlineStartStyle: 'solid',
+        borderInlineStartColor: colors.border,
+        paddingInlineStart: 24,
+    },
+    entryHead: {
+        display: 'flex',
+        flexDirection: { default: 'column', [breakpoints.sm]: 'row' },
+        alignItems: { default: null, [breakpoints.sm]: 'baseline' },
+        justifyContent: { default: null, [breakpoints.sm]: 'space-between' },
+        gap: { default: 4, [breakpoints.sm]: 20 },
+    },
+    role: { fontSize: '1.125rem', fontWeight: 500 },
+    org: { marginTop: 2, color: colors.primary, fontFamily: fonts.mono, fontSize: '0.75rem' },
+    dates: { flexShrink: 0, color: colors.mutedForeground, fontFamily: fonts.mono, fontSize: '0.75rem' },
+    summary: { maxWidth: '42rem', color: colors.mutedForeground, fontSize: '0.875rem' },
+    skillGroup: { display: 'flex', flexDirection: 'column', gap: 12 },
+    skillCategory: { color: colors.mutedForeground, fontSize: '0.875rem' },
+    skillRow: { display: 'flex', flexWrap: 'wrap', gap: 8 },
+});
 
 const Cv = () => (
     <SiteLayout>
-        <PageHeader
-            heading="Joey McKenzie"
-            intro="Product engineer with a passion for tinkering, building web applications, distributed systems, and the occasional thing I probably should not have over-engineered. I started my career analyzing Navy shipbuilding costs, which is a sentence that still surprises me. I've worked in a lot of language ecosystems. These days I mostly write PHP and TypeScript and try to leave codebases better than I found them."
-        />
-        <PageSection title="Experience">
-            <List edge="flush" hasDividers>
-                {experience.map((job) => (
-                    <ListItem
-                        key={job.company}
-                        align="first-line"
-                        label={job.role}
-                        description={
-                            <VStack gap={1}>
-                                <Text type="supporting" color="accent">
-                                    {job.company}
-                                </Text>
-                                <Text type="supporting">{job.summary}</Text>
-                            </VStack>
-                        }
-                        endContent={<Dates>{job.dates}</Dates>}
-                    />
-                ))}
-            </List>
-        </PageSection>
-        <PageSection title="Education">
-            <List edge="flush">
+        <Main>
+            <PageHeader heading="Joey McKenzie" />
+            <p {...stylex.props(styles.intro)}>
+                Product engineer with a passion for tinkering, building web applications, distributed systems, and the
+                occasional thing I probably should not have over-engineered. I started my career analyzing Navy
+                shipbuilding costs, which is a sentence that still surprises me. I've worked in a lot of language
+                ecosystems. These days I mostly write PHP and TypeScript and try to leave codebases better than I found
+                them.
+            </p>
+            <section {...stylex.props(styles.section)}>
+                <SectionLabel>experience</SectionLabel>
+                <div {...stylex.props(styles.stack)}>
+                    {experience.map((job) => (
+                        <article key={job.company} {...stylex.props(styles.entry)}>
+                            <div {...stylex.props(styles.entryHead)}>
+                                <div>
+                                    <h3 {...stylex.props(styles.role)}>{job.role}</h3>
+                                    <p {...stylex.props(styles.org)}>{job.company}</p>
+                                </div>
+                                <span {...stylex.props(styles.dates)}>{job.dates}</span>
+                            </div>
+                            <p {...stylex.props(styles.summary)}>{job.summary}</p>
+                        </article>
+                    ))}
+                </div>
+            </section>
+            <section {...stylex.props(styles.section)}>
+                <SectionLabel>education</SectionLabel>
                 {education.map((school) => (
-                    <ListItem
-                        key={school.school}
-                        align="first-line"
-                        label={school.school}
-                        description={school.degree}
-                        endContent={<Dates>{school.dates}</Dates>}
-                    />
+                    <div key={school.school} {...stylex.props(styles.entry, styles.entryHead)}>
+                        <div>
+                            <h3 {...stylex.props(styles.role)}>{school.school}</h3>
+                            <p {...stylex.props(styles.org)}>{school.degree}</p>
+                        </div>
+                        <span {...stylex.props(styles.dates)}>{school.dates}</span>
+                    </div>
                 ))}
-            </List>
-        </PageSection>
-        <PageSection title="Skills">
-            {skills.map((group) => (
-                <VStack key={group.category} gap={2}>
-                    <Text type="supporting" color="secondary">
-                        {group.category}
-                    </Text>
-                    <HStack gap={1} wrap="wrap">
-                        {group.items.map((item) => (
-                            <Token key={item} size="sm" label={item} />
-                        ))}
-                    </HStack>
-                </VStack>
-            ))}
-        </PageSection>
+            </section>
+            <section {...stylex.props(styles.section)}>
+                <SectionLabel>skills</SectionLabel>
+                {skills.map((group) => (
+                    <div key={group.category} {...stylex.props(styles.skillGroup)}>
+                        <h3 {...stylex.props(styles.skillCategory)}>{group.category}</h3>
+                        <div {...stylex.props(styles.skillRow)}>
+                            {group.items.map((item) => (
+                                <Badge key={item} style={styles.skill}>
+                                    {item}
+                                </Badge>
+                            ))}
+                        </div>
+                    </div>
+                ))}
+            </section>
+        </Main>
     </SiteLayout>
 );
 

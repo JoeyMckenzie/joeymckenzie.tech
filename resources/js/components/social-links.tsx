@@ -1,38 +1,40 @@
-import { colorVars } from '@astryxdesign/core/theme/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
+import type { StyleXStyles } from '@stylexjs/stylex';
 import { FaGithub, FaLinkedin, FaXTwitter } from 'react-icons/fa6';
 
+import { colors } from '@/tokens.stylex';
+
 const socials = [
-    { href: 'https://github.com/joeymckenzie', label: 'GitHub', Icon: FaGithub },
-    { href: 'https://x.com/_joeyMcKenzie', label: 'X', Icon: FaXTwitter },
-    { href: 'https://linkedin.com/in/joeymckenzie', label: 'LinkedIn', Icon: FaLinkedin },
+    { label: 'GitHub', href: 'https://github.com/joeymckenzie', Icon: FaGithub },
+    { label: 'X', href: 'https://x.com/_joeyMcKenzie', Icon: FaXTwitter },
+    { label: 'LinkedIn', href: 'https://linkedin.com/in/joeymckenzie', Icon: FaLinkedin },
 ];
 
 const styles = stylex.create({
     row: { display: 'flex', alignItems: 'center', gap: 14 },
     link: {
         display: 'flex',
-        color: { default: colorVars['--color-text-secondary'], ':hover': colorVars['--color-text-primary'] },
+        color: { default: colors.mutedForeground, ':hover': colors.foreground },
         transitionProperty: 'color',
         transitionDuration: '150ms',
     },
 });
 
-const SocialLinks = () => (
-    <div {...stylex.props(styles.row)}>
-        {socials.map(({ href, label, Icon }) => (
-            <a
-                key={href}
-                href={href}
-                target="_blank"
-                rel="noreferrer"
-                aria-label={label}
-                {...stylex.props(styles.link)}
-            >
-                <Icon size={16} aria-hidden />
-            </a>
-        ))}
-    </div>
-);
-
-export { SocialLinks };
+export function SocialLinks({ size = 18, style }: { size?: number; style?: StyleXStyles }) {
+    return (
+        <div {...stylex.props(styles.row, style)}>
+            {socials.map((social) => (
+                <a
+                    key={social.label}
+                    href={social.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={social.label}
+                    {...stylex.props(styles.link)}
+                >
+                    <social.Icon size={size} aria-hidden />
+                </a>
+            ))}
+        </div>
+    );
+}

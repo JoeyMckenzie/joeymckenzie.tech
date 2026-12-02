@@ -12,22 +12,16 @@
         "types:check": "tsc --noEmit",
         "check": "vp check",
         "check:fix": "vp check --fix",
-        "prebuild": "npm run theme:build && npm run content:build",
-        "prebuild:ssr": "npm run theme:build && npm run content:build",
+        "prebuild": "npm run content:build",
+        "prebuild:ssr": "npm run content:build",
         "content:build": "node scripts/build-content.ts",
         "test": "vp test",
         "test:watch": "vp test watch",
-        "test:e2e": "playwright test",
-        "theme:build": "astryx experimental theme editor show joey",
-        "predev:vite": "npm run theme:build",
-        "pretypes:check": "npm run theme:build",
-        "precheck": "npm run theme:build"
+        "test:e2e": "playwright test"
     },
     "dependencies": {
-        "@astryxdesign/core": "^0.7.17",
-        "@astryxdesign/theme-neutral": "^0.7.17",
-        "@fontsource/geist-mono": "^5.3.0",
-        "@fontsource/geist-sans": "^5.3.0",
+        "@fontsource-variable/geist": "^5.3.0",
+        "@fontsource-variable/geist-mono": "^5.3.0",
         "@inertiajs/react": "^3.8.0",
         "@inertiajs/vite": "^3.8.0",
         "@stylexjs/stylex": "^0.19.2",
@@ -41,7 +35,6 @@
         "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
     },
     "devDependencies": {
-        "@astryxdesign/cli": "^0.7.17",
         "@playwright/test": "^1.65.2",
         "@shikijs/rehype": "^4.6.0",
         "@stylexjs/unplugin": "^0.19.2",

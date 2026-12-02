@@ -1,6 +1,6 @@
 # joeymckenzie.tech
 
-The source for [joeymckenzie.tech](https://joeymckenzie.tech): a [Laravel for Rust](https://laravel.com/rust/docs) app with an Inertia, React, Astryx, and StyleX frontend, deployed to Laravel Cloud.
+The source for [joeymckenzie.tech](https://joeymckenzie.tech): a [Laravel for Rust](https://laravel.com/rust/docs) app with an Inertia, React, and StyleX frontend, deployed to Laravel Cloud.
 
 Posts are Markdown in `content/blog/`. The build renders them to HTML with Shiki (Tokyo Night), and each deploy imports them into Postgres with `posts:import`, uploading their images to R2. See `AGENTS.md` for how it fits together.
 

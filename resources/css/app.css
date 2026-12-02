@@ -1,23 +1,117 @@
-/* StyleX names classes by property and value, so ours can share a name with an Astryx class; keeping our layers
-   under astryx-theme stops them outranking theme part overrides. `prose` styles the article HTML the content
-   build renders, which StyleX can't reach because it has no descendant selectors. */
-@layer reset, astryx-base, prose, priority1, priority2, priority3, priority4, priority5, astryx-theme;
+/* Base styles and the reset, carried over from the old site's globals.css. Everything else is StyleX with the
+   tokens in resources/js/tokens.stylex.ts; prose.css styles article HTML, which StyleX can't reach. */
+/* StyleX writes into layers (priority1...), so the reset and prose sit in earlier layers that StyleX outranks. */
+@layer reset, prose;
 
-@import '@astryxdesign/core/reset.css';
-@import '@astryxdesign/core/astryx.css';
 @import './prose.css' layer(prose);
 
-/* Linked list rows (post lists) fade their text to amber on hover instead of highlighting the whole row. The
-   theme can't target only rows that hold a link, so this lives here; the theme supplies the transition. The
-   token is registered because an unregistered custom property swaps instantly instead of fading. */
-@property --color-text-primary {
-    syntax: '<color>';
-    inherits: true;
-    initial-value: #e9e6e1;
+:root {
+    --font-geist-sans: 'Geist Variable';
+    --font-geist-mono: 'Geist Mono Variable';
 }
 
-.astryx-item:has(a[href]):hover {
-    --color-text-primary: var(--color-text-accent);
+@layer reset {
+    *,
+    *::before,
+    *::after {
+        box-sizing: border-box;
+    }
+
+    body,
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    p,
+    figure,
+    blockquote,
+    pre,
+    ul,
+    ol,
+    dl,
+    dd {
+        margin: 0;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        font-size: inherit;
+        font-weight: inherit;
+    }
+
+    ul,
+    ol {
+        list-style: none;
+        padding: 0;
+    }
+
+    a {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    img,
+    svg,
+    video {
+        display: block;
+        max-width: 100%;
+    }
+
+    button,
+    input,
+    textarea,
+    select {
+        font: inherit;
+        color: inherit;
+        background: transparent;
+        border: 0;
+        padding: 0;
+    }
+
+    button {
+        cursor: pointer;
+    }
+
+    html {
+        /* The shell paints the page; this covers overscroll. Mirrors `colors.background`. */
+        background-color: #0e0d0c;
+        color-scheme: dark;
+        height: 100%;
+        font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        scrollbar-gutter: stable;
+    }
+
+    :is(time, .tabular) {
+        font-variant-numeric: tabular-nums;
+    }
+
+    ::selection {
+        background-color: var(--selection-bg);
+        color: var(--selection-fg);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        /* `[data-scroll-driven]` is exempt because its animation is positioned by
+           a scroll timeline rather than by time -- it tracks a gesture the reader
+           is already making, and collapsing its duration would pin it at 100%
+           rather than stop it moving. */
+        *:not([data-scroll-driven]),
+        *::before,
+        *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+            scroll-behavior: auto !important;
+        }
+    }
 }
 
 @stylex;

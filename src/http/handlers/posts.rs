@@ -26,10 +26,21 @@ pub async fn show(Params(slug): Params<String>) -> laravel::Result<Page> {
         .await?
         .ok_or_else(|| laravel::abort(404))?;
 
+    let older = Post::published()
+        .filter(Post::published_at.lt(post.published_at))
+        .first()
+        .await?;
+    let newer = Post::query()
+        .filter(Post::published_at.is_past())
+        .filter(Post::published_at.gt(post.published_at))
+        .order_by(Post::published_at.asc())
+        .first()
+        .await?;
+
     head::merge(&post);
 
     Ok(inertia::render(
         "posts/show",
-        props! { body => post.html.clone(), post },
+        props! { body => post.html.clone(), older, newer, post },
     ))
 }

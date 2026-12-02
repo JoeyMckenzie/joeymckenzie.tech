@@ -5,6 +5,8 @@ import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import rehypeShiki from '@shikijs/rehype';
+import type { Element, ElementContent } from 'hast';
+import type { ShikiTransformer } from 'shiki';
 import matter from 'gray-matter';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import rehypeSlug from 'rehype-slug';
@@ -31,13 +33,43 @@ interface Post {
     html: string;
 }
 
+const h = (tagName: string, properties: Element['properties'], children: string | ElementContent[]): Element => ({
+    type: 'element',
+    tagName,
+    properties,
+    children: typeof children === 'string' ? [{ type: 'text', value: children }] : children,
+});
+
+/** Wraps each block with the language label and copy button the old site showed; `components/prose.tsx` handles the click. */
+const codeBlockControls: ShikiTransformer = {
+    root(root) {
+        const language = this.options.lang;
+        const controls: ElementContent[] = [];
+        if (language && !['text', 'plaintext', 'txt'].includes(language)) {
+            controls.push(h('span', { className: ['code-language'] }, language));
+        }
+        controls.push(h('button', { type: 'button', className: ['code-copy'], ariaLabel: 'Copy code' }, 'copy'));
+        root.children = [
+            h('div', { className: ['code-block'] }, [
+                ...(root.children as ElementContent[]),
+                h('div', { className: ['code-controls'] }, controls),
+            ]),
+        ];
+    },
+};
+
 const processor = unified()
     .use(remarkParse)
     .use(remarkGfm)
     .use(remarkRehype)
     .use(rehypeSlug)
-    .use(rehypeAutolinkHeadings, { behavior: 'wrap' })
-    .use(rehypeShiki, { theme: 'tokyo-night', fallbackLanguage: 'text' })
+    .use(rehypeAutolinkHeadings, {
+        behavior: 'append',
+        // The `#` is hidden from assistive tech and the label carried on the link.
+        content: h('span', { ariaHidden: 'true' }, '#'),
+        properties: { className: ['heading-anchor'], ariaLabel: 'Link to this section' },
+    })
+    .use(rehypeShiki, { theme: 'tokyo-night', fallbackLanguage: 'text', transformers: [codeBlockControls] })
     .use(rehypeStringify);
 
 const renderPost = async (filename: string, source: string): Promise<Post> => {

@@ -1,40 +1,114 @@
-import { Heading } from '@astryxdesign/core/Heading';
-import { HStack } from '@astryxdesign/core/HStack';
-import { Text } from '@astryxdesign/core/Text';
-import { VStack } from '@astryxdesign/core/VStack';
-import { radiusVars } from '@astryxdesign/core/theme/tokens.stylex';
 import * as stylex from '@stylexjs/stylex';
+import { LuFileText } from 'react-icons/lu';
 
-import { PostDate, TagList } from '@/components/post-list';
+import { Badge, badgeStyles } from '@/components/badge';
+import { FormattedDate } from '@/components/formatted-date';
+import { Main } from '@/components/main';
+import { PostFooter } from '@/components/post-footer';
+import { Prose } from '@/components/prose';
+import { ReadingProgress } from '@/components/reading-progress';
+import { reveal } from '@/components/reveal';
 import { SiteLayout } from '@/layouts/site-layout';
+import { breakpoints, colors, fonts, radius, text, tracking } from '@/tokens.stylex';
 import type { Post } from '@/types/models';
 
+const label = {
+    fontFamily: fonts.mono,
+    fontSize: text.label,
+    lineHeight: text.labelLineHeight,
+    letterSpacing: tracking.label,
+    textTransform: 'uppercase',
+} as const;
+
 const styles = stylex.create({
-    hero: { aspectRatio: '16 / 9', borderRadius: radiusVars['--radius-container'], objectFit: 'cover', width: '100%' },
+    header: { marginBottom: 48 },
+    topRow: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+    markdown: {
+        ...label,
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 5,
+        height: 22,
+        paddingInline: 8,
+        borderRadius: `min(${radius.md}, 12px)`,
+        borderWidth: 1,
+        borderStyle: 'solid',
+        borderColor: { default: colors.input, ':hover': colors.ring },
+        backgroundColor: `color-mix(in oklab, ${colors.input} 30%, transparent)`,
+        color: { default: colors.mutedForeground, ':hover': colors.primary },
+        whiteSpace: 'nowrap',
+        transitionProperty: 'border-color, color',
+        transitionDuration: '150ms',
+    },
+    meta: { ...label, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, color: colors.mutedForeground },
+    title: {
+        marginTop: 16,
+        fontSize: { default: '2.25rem', [breakpoints.sm]: '3rem' },
+        lineHeight: 1.1,
+        fontWeight: 600,
+        letterSpacing: '-0.015em',
+        textWrap: 'balance',
+    },
+    description: {
+        marginTop: 20,
+        maxWidth: '42rem',
+        color: colors.mutedForeground,
+        fontSize: '1.125rem',
+        lineHeight: 1.625,
+    },
+    tags: { marginTop: 24, display: 'flex', flexWrap: 'wrap', gap: 8 },
+    hero: {
+        marginBottom: 48,
+        width: '100%',
+        borderRadius: radius.lg,
+        borderWidth: 1,
+        borderStyle: 'solid',
+        borderColor: colors.border,
+    },
 });
 
 interface Props {
     post: Post;
     /** The article as HTML, rendered and highlighted by `npm run content:build` and stored by `posts:import`. */
     body: string;
+    older: Post | null;
+    newer: Post | null;
 }
 
-const Show = ({ post, body }: Props) => (
+const Show = ({ post, body, older, newer }: Props) => (
     <SiteLayout>
-        <VStack gap={4}>
-            <Heading level={1} textWrap="balance">
-                {post.title}
-            </Heading>
-            <HStack gap={2} align="center">
-                <PostDate post={post} />
-                <Text type="supporting" color="secondary">
-                    · {post.reading_minutes} min read
-                </Text>
-            </HStack>
-            <TagList tags={post.tags} />
-        </VStack>
-        {post.hero_image && <img src={post.hero_image} alt="" {...stylex.props(styles.hero)} />}
-        <article className="prose" dangerouslySetInnerHTML={{ __html: body }} />
+        <Main>
+            <ReadingProgress />
+            <article>
+                <header {...stylex.props(styles.header)}>
+                    <div {...stylex.props(styles.topRow, reveal(0))}>
+                        <div {...stylex.props(styles.meta)}>
+                            <FormattedDate date={post.published_at} />
+                            <span aria-hidden>&middot;</span>
+                            <span>{post.reading_minutes} min read</span>
+                        </div>
+                        <a href={`/blog/${post.slug}/index.md`} {...stylex.props(styles.markdown)}>
+                            <LuFileText size={11} aria-hidden />
+                            Markdown
+                        </a>
+                    </div>
+                    <h1 {...stylex.props(styles.title, reveal(1))}>{post.title}</h1>
+                    {post.description && <p {...stylex.props(styles.description, reveal(2))}>{post.description}</p>}
+                    {post.tags.length > 0 && (
+                        <div {...stylex.props(styles.tags, reveal(3))}>
+                            {post.tags.map((tag) => (
+                                <Badge key={tag.id} href={`/tags/${tag.slug}`} style={badgeStyles.tag}>
+                                    {tag.slug}
+                                </Badge>
+                            ))}
+                        </div>
+                    )}
+                </header>
+                {post.hero_image && <img src={post.hero_image} alt="" {...stylex.props(styles.hero)} />}
+                <Prose html={body} />
+                <PostFooter slug={post.slug} older={older ?? undefined} newer={newer ?? undefined} />
+            </article>
+        </Main>
     </SiteLayout>
 );
 

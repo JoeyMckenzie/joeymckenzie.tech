@@ -11,7 +11,10 @@ describe('renderPost', { timeout: 30_000 }, () => {
     it('highlights fenced code with Shiki in Tokyo Night', async () => {
         const rendered = await renderPost('code.md', post(frontmatter, '```rust\nfn main() {}\n```'));
 
-        expect(rendered.html).toContain('<pre class="shiki tokyo-night"');
+        expect(rendered.html).toContain('<div class="code-block"><pre class="shiki tokyo-night"');
+        expect(rendered.html).toContain(
+            '<div class="code-controls"><span class="code-language">rust</span><button type="button" class="code-copy" aria-label="Copy code">copy</button></div>',
+        );
         // Tokyo Night colors `fn` as a keyword; an unknown theme or missing language would leave it plain.
         expect(rendered.html).toMatch(/<span style="color:#[0-9A-Fa-f]{6}[^"]*">fn<\/span>/);
     });
@@ -20,6 +23,7 @@ describe('renderPost', { timeout: 30_000 }, () => {
         const rendered = await renderPost('unknown.md', post(frontmatter, '```notalanguage\nstill renders\n```'));
 
         expect(rendered.html).toContain('still renders');
+        expect(rendered.html).not.toContain('code-language');
     });
 
     it('reads the slug, the date as a day, and lowercased tags', async () => {
@@ -55,7 +59,9 @@ describe('renderPost', { timeout: 30_000 }, () => {
             post(frontmatter, '## Getting started\n\n| a | b |\n| - | - |\n| 1 | 2 |'),
         );
 
-        expect(rendered.html).toContain('<h2 id="getting-started"><a href="#getting-started">Getting started</a></h2>');
+        expect(rendered.html).toContain(
+            '<h2 id="getting-started">Getting started<a class="heading-anchor" aria-label="Link to this section" href="#getting-started"><span aria-hidden="true">#</span></a></h2>',
+        );
         expect(rendered.html).toContain('<table>');
     });
 

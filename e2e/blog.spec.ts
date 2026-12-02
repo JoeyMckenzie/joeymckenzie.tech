@@ -19,7 +19,11 @@ test('home lists recent posts newest first and links to them', async ({ page, re
     await expect(page.getByRole('heading', { level: 1, name: 'A newer post' })).toBeVisible();
 });
 
-test('a post renders its Tokyo Night code block and sets its title and metadata', async ({ page, request }) => {
+test('a post renders its Tokyo Night code block and sets its title and metadata', async ({
+    page,
+    request,
+    context,
+}) => {
     const source = await readFile('e2e/fixtures/highlighted.md', 'utf8');
     const rendered = await renderPost('highlighted.md', source);
     await createPost(request, {
@@ -43,7 +47,13 @@ test('a post renders its Tokyo Night code block and sets its title and metadata'
     const code = page.locator('article pre.shiki');
     await expect(code).toHaveCSS('background-color', 'rgb(26, 27, 38)');
     await expect(code).toContainText('fn main()');
-    await expect(page.getByRole('heading', { level: 2, name: 'Getting started' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: /^Getting started/ })).toBeVisible();
+
+    // The copy button is static HTML from the content build; the article's one click handler makes it work.
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await page.getByRole('button', { name: 'Copy code' }).click();
+    await expect(page.getByRole('button', { name: 'Copy code' })).toHaveText('copied');
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await code.locator('code').textContent());
 });
 
 test('a tag page lists the posts with that tag', async ({ page, request }) => {
@@ -74,6 +84,6 @@ test('drafts and unknown posts show the not found page', async ({ page, request 
     for (const path of ['/blog/unfinished', '/blog/never-written']) {
         const response = await page.goto(path);
         expect(response?.status()).toBe(404);
-        await expect(page.getByRole('heading', { level: 1, name: '404' })).toBeVisible();
+        await expect(page.getByRole('heading', { level: 1, name: 'You must be lost.' })).toBeVisible();
     }
 });

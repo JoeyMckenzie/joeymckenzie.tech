@@ -1,5 +1,7 @@
+import { Main } from '@/components/main';
 import { type Entry, NameList } from '@/components/name-list';
-import { PageHeader, PageSection } from '@/components/page-header';
+import { PageHeader } from '@/components/page-header';
+import { Section, Sections } from '@/components/section-label';
 import { SiteLayout } from '@/layouts/site-layout';
 
 const sections: { title: string; entries: Entry[] }[] = [
@@ -48,12 +50,16 @@ const sections: { title: string; entries: Entry[] }[] = [
 
 const Uses = () => (
     <SiteLayout>
-        <PageHeader heading="Uses" intro="The tools, software, and hardware I use on a daily basis." />
-        {sections.map((section) => (
-            <PageSection key={section.title} title={section.title}>
-                <NameList entries={section.entries} />
-            </PageSection>
-        ))}
+        <Main>
+            <PageHeader heading="Uses" intro="The tools, software, and hardware I use on a daily basis." />
+            <Sections>
+                {sections.map((section) => (
+                    <Section key={section.title} title={section.title}>
+                        <NameList entries={section.entries} />
+                    </Section>
+                ))}
+            </Sections>
+        </Main>
     </SiteLayout>
 );
 

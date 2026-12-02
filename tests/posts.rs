@@ -120,3 +120,27 @@ async fn the_archive_lists_every_published_post_without_drafts(app: Application)
 
     Ok(())
 }
+
+#[laravel::test]
+async fn a_post_links_its_published_neighbors(app: Application) -> laravel::Result<()> {
+    create!(Post::factory() { slug: "oldest", published_at: laravel::now() - 30.days() }).await?;
+    create!(Post::factory() { slug: "middle", published_at: laravel::now() - 20.days() }).await?;
+    create!(Post::factory() { slug: "newest", published_at: laravel::now() - 10.days() }).await?;
+    // Neither is a neighbor: one is unpublished, the other isn't out yet.
+    create!(Post::factory().draft() { slug: "draft" }).await?;
+    create!(Post::factory() { slug: "scheduled", published_at: laravel::now() + 1.day() }).await?;
+
+    app.get("/blog/middle")
+        .await
+        .assert_inertia()
+        .equals("older.slug", "oldest")
+        .equals("newer.slug", "newest");
+
+    app.get("/blog/newest")
+        .await
+        .assert_inertia()
+        .equals("older.slug", "middle")
+        .satisfies("newer", |newer: Option<String>| newer.is_none());
+
+    Ok(())
+}

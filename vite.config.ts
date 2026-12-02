@@ -17,9 +17,6 @@ export default defineConfig({
             'target/**',
             'test-results/**',
             'playwright-report/**',
-            'astryx-themes.ts',
-            'src/themes/**',
-            'themes/**',
         ],
         options: { denyWarnings: true, typeAware: true, typeCheck: true },
     },
@@ -27,15 +24,7 @@ export default defineConfig({
         printWidth: 120,
         tabWidth: 4,
         singleQuote: true,
-        ignorePatterns: [
-            '**/*.md',
-            'resources/views/**',
-            'astryx-themes.ts',
-            'src/themes/**',
-            'themes/**',
-            '.backlog/**',
-            'bootstrap/**',
-        ],
+        ignorePatterns: ['**/*.md', 'resources/views/**', '.backlog/**', 'bootstrap/**'],
     },
     plugins: lazyPlugins(() => [
         // Vitest runs Vite's dev server to transform tests, which the Laravel plugin refuses to start under CI. The
@@ -49,8 +38,9 @@ export default defineConfig({
                   detectTls: false,
               }),
         inertia(),
-        // Astryx ships prebuilt CSS, so StyleX compiles only our own styles; keep it before react() for Fast Refresh.
-        stylex.vite({ useCSSLayers: true }),
+        // Keep StyleX before react() for Fast Refresh.
+        // StyleX resolves `@/tokens.stylex` itself to compile the tokens, so it needs the `@` alias too.
+        stylex.vite({ useCSSLayers: true, aliases: { '@/*': [`${import.meta.dirname}/resources/js/*`] } }),
         react(),
     ]),
     test: {

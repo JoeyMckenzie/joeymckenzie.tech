@@ -1,34 +1,76 @@
-import { Heading } from '@astryxdesign/core/Heading';
-import { Link } from '@astryxdesign/core/Link';
-import { Text } from '@astryxdesign/core/Text';
-import { VStack } from '@astryxdesign/core/VStack';
+import { Link } from '@inertiajs/react';
 import * as stylex from '@stylexjs/stylex';
 
-import { PostList } from '@/components/post-list';
+import { Main } from '@/components/main';
+import { PostCard } from '@/components/post-card';
+import { reveal } from '@/components/reveal';
+import { SectionLabel } from '@/components/section-label';
 import { SiteLayout } from '@/layouts/site-layout';
+import { colors, fonts, text, tracking } from '@/tokens.stylex';
 import type { Post } from '@/types/models';
 
 const styles = stylex.create({
-    recent: { marginTop: 48 },
+    heading: {
+        fontSize: text.display,
+        lineHeight: text.displayLineHeight,
+        letterSpacing: tracking.display,
+        fontWeight: 600,
+    },
+    accent: { color: colors.primary },
+    intro: { marginTop: 28, maxWidth: '36rem', color: colors.mutedForeground, lineHeight: 1.625 },
+    section: { marginTop: 96 },
+    allPosts: {
+        color: { default: colors.mutedForeground, ':hover': colors.primary },
+        fontFamily: fonts.mono,
+        fontSize: text.label,
+        lineHeight: text.labelLineHeight,
+        letterSpacing: tracking.label,
+        textTransform: 'uppercase',
+        whiteSpace: 'nowrap',
+        transitionProperty: 'color',
+        transitionDuration: '200ms',
+    },
+    list: { marginTop: 8 },
+    divided: { borderTopWidth: 1, borderTopStyle: 'solid', borderTopColor: colors.border },
 });
 
 const Home = ({ posts }: { posts: Post[] }) => (
     <SiteLayout>
-        <VStack gap={3}>
-            <Heading level={1}>Hi, I'm Joey.</Heading>
-            <Text color="secondary">
-                Software guy. Professional sidequester. Cheap beer enjoyer. I build stuff with Laravel, PHP, and
-                whatever has my attention this month. Mostly code, occasionally opinions, perpetually down a
-                rabbit-hole.
-            </Text>
-        </VStack>
-        <VStack gap={4} xstyle={styles.recent}>
-            <Heading level={2}>Recent writing</Heading>
-            <PostList posts={posts} />
-            <Link href="/blog" isStandalone>
-                All posts
-            </Link>
-        </VStack>
+        <Main>
+            <header>
+                <h1 {...stylex.props(styles.heading, reveal(1))}>
+                    Hi<span {...stylex.props(styles.accent)}>,</span> I'm Joey
+                    <span {...stylex.props(styles.accent)}>.</span>
+                </h1>
+                <p {...stylex.props(styles.intro, reveal(2))}>
+                    Software guy. Professional sidequester. Cheap beer enjoyer. I build stuff with Laravel, PHP, and
+                    whatever has my attention this month. Mostly code, occasionally opinions, perpetually down a
+                    rabbit-hole.
+                </p>
+            </header>
+            {posts.length > 0 && (
+                <section {...stylex.props(styles.section)}>
+                    <div {...stylex.props(reveal(3))}>
+                        <SectionLabel
+                            action={
+                                <Link href="/blog" {...stylex.props(styles.allPosts)}>
+                                    all posts
+                                </Link>
+                            }
+                        >
+                            recent writing
+                        </SectionLabel>
+                    </div>
+                    <div {...stylex.props(styles.list)}>
+                        {posts.map((post, index) => (
+                            <div key={post.id} {...stylex.props(index > 0 && styles.divided, reveal(4 + index))}>
+                                <PostCard post={post} />
+                            </div>
+                        ))}
+                    </div>
+                </section>
+            )}
+        </Main>
     </SiteLayout>
 );
 

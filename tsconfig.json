@@ -22,7 +22,6 @@
         "scripts/**/*.ts",
         "e2e/**/*.ts",
         "vite.config.ts",
-        "playwright.config.ts",
-        "astryx-themes.ts"
+        "playwright.config.ts"
     ]
 }
