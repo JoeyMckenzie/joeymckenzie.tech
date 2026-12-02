@@ -1,17 +1,13 @@
 import { AppShell } from '@astryxdesign/core/AppShell';
-import { Divider } from '@astryxdesign/core/Divider';
-import { HStack } from '@astryxdesign/core/HStack';
-import { Link } from '@astryxdesign/core/Link';
 import { Section } from '@astryxdesign/core/Section';
-import { TopNav, TopNavHeading, TopNavItem } from '@astryxdesign/core/TopNav';
+import { colorVars, typographyVars } from '@astryxdesign/core/theme/tokens.stylex';
+import { TopNav, TopNavItem } from '@astryxdesign/core/TopNav';
 import { VStack } from '@astryxdesign/core/VStack';
-import { usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import * as stylex from '@stylexjs/stylex';
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 
-const styles = stylex.create({
-    centered: { marginInlineStart: 'auto', marginInlineEnd: 'auto' },
-});
+import { SocialLinks } from '@/components/social-links';
 
 const nav = [
     { href: '/', label: 'Home' },
@@ -22,30 +18,97 @@ const nav = [
 ];
 
 const footerLinks = [
-    { href: '/archive', label: 'Archive' },
-    { href: '/colophon', label: 'Colophon' },
+    { href: '/rss.xml', label: 'rss', isInertia: false },
+    { href: '/archive', label: 'archive', isInertia: true },
+    { href: '/colophon', label: 'colophon', isInertia: true },
 ];
 
-const socials = [
-    { href: 'https://github.com/joeymckenzie', label: 'GitHub' },
-    { href: 'https://x.com/_joeyMcKenzie', label: 'X' },
-    { href: 'https://linkedin.com/in/joeymckenzie', label: 'LinkedIn' },
-];
+const styles = stylex.create({
+    centered: { marginInlineStart: 'auto', marginInlineEnd: 'auto' },
+    header: { borderBottomWidth: 1, borderBottomStyle: 'solid', borderBottomColor: colorVars['--color-border'] },
+    footer: {
+        borderTopWidth: 1,
+        borderTopStyle: 'solid',
+        borderTopColor: colorVars['--color-border'],
+    },
+    footerInner: {
+        marginInline: 'auto',
+        display: 'flex',
+        maxWidth: 760,
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 16,
+        paddingInline: 16,
+        paddingBlock: 40,
+    },
+    line: {
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        rowGap: 12,
+        color: colorVars['--color-text-secondary'],
+        fontFamily: typographyVars['--font-family-code'],
+        fontSize: '0.6875rem',
+        lineHeight: 1,
+        letterSpacing: '0.18em',
+        textTransform: 'lowercase',
+    },
+    slash: { paddingInline: 4, color: colorVars['--color-text-accent'], opacity: 0.6 },
+    link: {
+        color: { default: 'inherit', ':hover': colorVars['--color-text-accent'] },
+        textDecoration: 'none',
+        transitionProperty: 'color',
+        transitionDuration: '200ms',
+    },
+});
+
+const year = new Date().getFullYear();
+
+const Slash = () => (
+    <span aria-hidden {...stylex.props(styles.slash)}>
+        /
+    </span>
+);
+
+const SiteFooter = () => (
+    <footer {...stylex.props(styles.footer)}>
+        <div {...stylex.props(styles.footerInner)}>
+            <nav aria-label="Footer" {...stylex.props(styles.line)}>
+                <span>&copy; {year} Joey McKenzie</span>
+                {footerLinks.map(({ href, label, isInertia }) => (
+                    <Fragment key={href}>
+                        <Slash />
+                        {isInertia ? (
+                            <Link href={href} {...stylex.props(styles.link)}>
+                                {label}
+                            </Link>
+                        ) : (
+                            <a href={href} {...stylex.props(styles.link)}>
+                                {label}
+                            </a>
+                        )}
+                    </Fragment>
+                ))}
+            </nav>
+            <SocialLinks />
+        </div>
+    </footer>
+);
 
 interface Props {
     children: ReactNode;
 }
 
 const SiteLayout = ({ children }: Props) => {
-    const { url, props } = usePage<{ name: string }>();
-    const path = url.split('?')[0];
+    const path = usePage().url.split('?')[0];
 
     return (
         <AppShell
             height="auto"
             variant="surface"
             topNav={
-                <TopNav heading={<TopNavHeading heading={props.name} headingHref="/" />}>
+                <TopNav endContent={<SocialLinks />} xstyle={styles.header}>
                     {nav.map((item) => (
                         <TopNavItem
                             key={item.href}
@@ -58,33 +121,9 @@ const SiteLayout = ({ children }: Props) => {
             }
         >
             <Section variant="transparent" maxWidth={760} paddingBlock={8} xstyle={styles.centered}>
-                <VStack gap={8}>
-                    <VStack gap={8}>{children}</VStack>
-                    <VStack gap={6}>
-                        <Divider />
-                        <nav aria-label="Footer">
-                            <HStack gap={4} wrap="wrap">
-                                {footerLinks.map((link) => (
-                                    <Link key={link.href} href={link.href} color="secondary" isStandalone>
-                                        {link.label}
-                                    </Link>
-                                ))}
-                                {socials.map((link) => (
-                                    <Link
-                                        key={link.href}
-                                        href={link.href}
-                                        color="secondary"
-                                        isStandalone
-                                        isExternalLink
-                                    >
-                                        {link.label}
-                                    </Link>
-                                ))}
-                            </HStack>
-                        </nav>
-                    </VStack>
-                </VStack>
+                <VStack gap={8}>{children}</VStack>
             </Section>
+            <SiteFooter />
         </AppShell>
     );
 };

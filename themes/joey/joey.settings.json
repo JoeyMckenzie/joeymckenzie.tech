@@ -105,6 +105,70 @@
       "value": "#928c84",
       "source": "token",
       "mode": "dark"
+    },
+    {
+      "thing": "font-family",
+      "value": "var(--font-family-code)",
+      "source": "property",
+      "on": "top-nav-item"
+    },
+    {
+      "thing": "text-transform",
+      "value": "lowercase",
+      "source": "property",
+      "on": "top-nav-item"
+    },
+    {
+      "thing": "letter-spacing",
+      "value": "0.18em",
+      "source": "property",
+      "on": "top-nav-item"
+    },
+    {
+      "thing": "font-size",
+      "value": "0.6875rem",
+      "source": "property",
+      "on": "top-nav-item"
+    },
+    {
+      "thing": "box-shadow",
+      "value": "inset 0 -1px 0 var(--color-accent)",
+      "source": "property",
+      "on": "top-nav-item",
+      "state": "selected"
+    },
+    {
+      "thing": "background-color",
+      "value": "transparent",
+      "source": "property",
+      "on": "list-item",
+      "state": "hover"
+    },
+    {
+      "thing": "background-color",
+      "value": "transparent",
+      "source": "property",
+      "on": "list-item",
+      "state": "active"
+    },
+    {
+      "thing": "background-image",
+      "value": "none",
+      "source": "property",
+      "on": "list-item",
+      "state": "active"
+    },
+    {
+      "thing": "transition",
+      "value": "--color-text-primary 200ms ease",
+      "source": "property",
+      "on": "list-item"
+    },
+    {
+      "thing": "border-radius",
+      "value": "0",
+      "source": "property",
+      "on": "top-nav-item"
     }
   ],
   "lifted": [],

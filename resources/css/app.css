@@ -7,4 +7,17 @@
 @import '@astryxdesign/core/astryx.css';
 @import './prose.css' layer(prose);
 
+/* Linked list rows (post lists) fade their text to amber on hover instead of highlighting the whole row. The
+   theme can't target only rows that hold a link, so this lives here; the theme supplies the transition. The
+   token is registered because an unregistered custom property swaps instantly instead of fading. */
+@property --color-text-primary {
+    syntax: '<color>';
+    inherits: true;
+    initial-value: #e9e6e1;
+}
+
+.astryx-item:has(a[href]):hover {
+    --color-text-primary: var(--color-text-accent);
+}
+
 @stylex;
