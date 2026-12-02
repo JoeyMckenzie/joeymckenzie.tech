@@ -1,3 +1,5 @@
+pub mod source;
+
 use laravel::head::{self, Head};
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;

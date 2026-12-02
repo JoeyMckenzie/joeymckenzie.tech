@@ -3,7 +3,7 @@ use laravel::head::{Feed, Head, OgType, Robots, TwitterCard};
 use laravel::{Application, inertia, model};
 
 use crate::config::proxies::TrustedProxies;
-use crate::http::middleware::HandleInertiaRequests;
+use crate::http::middleware::{HandleInertiaRequests, remove_trailing_slash};
 use crate::models::User;
 use crate::routes;
 
@@ -43,6 +43,7 @@ pub fn configure() -> ApplicationBuilder {
             if !proxies.is_empty() {
                 middleware.trust_proxies(proxies);
             }
+            middleware.append(remove_trailing_slash);
 
             middleware.web(|web| {
                 web.append(inertia::middleware(HandleInertiaRequests));

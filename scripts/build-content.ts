@@ -58,7 +58,8 @@ const renderPost = async (filename: string, source: string): Promise<Post> => {
         tags: (data.tags ?? []).map((tag: unknown) => String(tag).toLowerCase()),
         draft: data.draft === true,
         reading_minutes: Math.max(1, Math.ceil((content.match(/[A-Za-z'-]+/g)?.length ?? 0) / WORDS_PER_MINUTE)),
-        markdown: content.trim(),
+        // The whole file, frontmatter included: `/blog/<slug>/index.md` serves it as written.
+        markdown: source,
         html: String(await processor.process(content)),
     };
 };

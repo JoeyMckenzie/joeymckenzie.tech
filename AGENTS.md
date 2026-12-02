@@ -10,7 +10,7 @@ Posts are Markdown files in `content/blog/<slug>.md` with frontmatter (`title`, 
 2. `posts:import` (`src/content.rs`), run on every deploy, upserts posts and tags from that manifest, deletes posts no longer in `content/`, uploads `content/images/` to the `public` disk, and rewrites image URLs to where the disk serves them.
 3. Pages serve the stored HTML (`posts/show` gets it as the `body` prop). Shiki never runs in the browser; keep it that way, since client-side highlighting has made pages slow before.
 
-A post with no `published_at` (a draft) or a future one is hidden and 404s. Article SEO is server-rendered with `laravel::head`: global defaults in `src/app.rs`, per-post title, description, Open Graph, and `BlogPosting` JSON-LD in `impl From<&Post> for Head` in `src/models/post.rs`. Article bodies are styled by `resources/css/prose.css`, the one hand-written stylesheet, because StyleX can't select inside HTML it didn't render.
+A post with no `published_at` (a draft) or a future one is hidden and 404s. Each published post's markdown file is served verbatim at `/blog/<slug>/index.md` (from `posts.markdown`) and indexed by `/llms.txt`; `/rss.xml` and `/sitemap.xml` render from `resources/views/feeds/`. The global `remove_trailing_slash` middleware 301s the old sites' `/path/` links to `/path`, so don't add routes that end in a slash. Article SEO is server-rendered with `laravel::head`: global defaults in `src/app.rs`, per-post title, description, Open Graph, and `BlogPosting` JSON-LD in `impl From<&Post> for Head` in `src/models/post.rs`. Article bodies are styled by `resources/css/prose.css`, the one hand-written stylesheet, because StyleX can't select inside HTML it didn't render.
 
 ## Project Layout
 

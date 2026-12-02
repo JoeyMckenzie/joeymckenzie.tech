@@ -23,7 +23,8 @@ describe('renderPost', { timeout: 30_000 }, () => {
     });
 
     it('reads the slug, the date as a day, and lowercased tags', async () => {
-        const rendered = await renderPost('sharing-types.md', post(frontmatter));
+        const source = post(frontmatter);
+        const rendered = await renderPost('sharing-types.md', source);
 
         expect(rendered).toMatchObject({
             slug: 'sharing-types',
@@ -32,6 +33,8 @@ describe('renderPost', { timeout: 30_000 }, () => {
             hero_image: null,
             tags: ['rust', 'laravel'],
             draft: false,
+            // `/blog/<slug>/index.md` serves this, so it keeps the frontmatter.
+            markdown: source,
         });
     });
 
