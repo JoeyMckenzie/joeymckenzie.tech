@@ -1,7 +1,7 @@
 use laravel::head::Head;
 use laravel::prelude::*;
 
-use crate::http::handlers::{archive, feed, home, llms, posts, sitemap, tags};
+use crate::http::handlers::{archive, feed, home, images, llms, posts, sitemap, tags};
 
 pub fn routes(route: &mut Router) {
     route.get("/", home::show);
@@ -39,6 +39,7 @@ pub fn routes(route: &mut Router) {
     route.get("/rss.xml", feed::show);
     route.get("/sitemap.xml", sitemap::show);
     route.get("/llms.txt", llms::show);
+    route.get("/images/{*path}", images::show);
     route.get("/robots.txt", async || {
         format!(
             "User-agent: *\nAllow: /\n\nSitemap: {}\n",
