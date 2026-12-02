@@ -1,5 +1,5 @@
 use laravel::foundation::ApplicationBuilder;
-use laravel::head::{Head, OgType, Robots, TwitterCard};
+use laravel::head::{Feed, Head, OgType, Robots, TwitterCard};
 use laravel::{Application, inertia, model};
 
 use crate::config::proxies::TrustedProxies;
@@ -22,7 +22,8 @@ pub fn configure() -> ApplicationBuilder {
                     .og_type(OgType::Website)
                     .og_site_name(&config.app.name)
                     .twitter_card(TwitterCard::SummaryLargeImage)
-                    .twitter_site("@_joeyMcKenzie"),
+                    .twitter_site("@_joeyMcKenzie")
+                    .feed(Feed::rss("/rss.xml").title(&config.app.name)),
             );
             head.errors(Head::new().robots([Robots::NoIndex, Robots::Follow]));
         })

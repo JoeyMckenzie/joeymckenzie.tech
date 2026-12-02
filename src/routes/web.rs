@@ -1,7 +1,7 @@
 use laravel::head::Head;
 use laravel::prelude::*;
 
-use crate::http::handlers::{archive, home, posts, tags};
+use crate::http::handlers::{archive, feed, home, posts, sitemap, tags};
 
 pub fn routes(route: &mut Router) {
     route.get("/", home::show);
@@ -34,6 +34,15 @@ pub fn routes(route: &mut Router) {
             .title("Colophon")
             .description("What this site is built out of, and why each piece is here."),
     );
+
+    route.get("/rss.xml", feed::show);
+    route.get("/sitemap.xml", sitemap::show);
+    route.get("/robots.txt", async || {
+        format!(
+            "User-agent: *\nAllow: /\n\nSitemap: {}\n",
+            laravel::url::to("/sitemap.xml")
+        )
+    });
 
     route.fallback(async || laravel::abort(404));
 }
