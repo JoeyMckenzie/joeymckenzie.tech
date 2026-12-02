@@ -43,6 +43,7 @@ const SiteLayout = ({ children }: Props) => {
     return (
         <AppShell
             height="auto"
+            variant="surface"
             topNav={
                 <TopNav heading={<TopNavHeading heading={props.name} headingHref="/" />}>
                     {nav.map((item) => (

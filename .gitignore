@@ -26,3 +26,12 @@
 
 # Amp orb portal links
 /.amp/portals/*
+
+# Astryx theme editor: only settings, theme.ts, history, and the palette config are source; `npm run theme:build`
+# builds the rest, including the copy in src/themes/ that the app imports.
+/src/themes/
+/themes/*/*
+!/themes/*/*.settings.json
+!/themes/*/*.theme.ts
+!/themes/*/*.history.json
+!/themes/*/palette.config.json

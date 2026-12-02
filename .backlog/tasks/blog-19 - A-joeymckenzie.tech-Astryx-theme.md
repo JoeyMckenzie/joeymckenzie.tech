@@ -1,9 +1,10 @@
 ---
 id: BLOG-19
 title: A joeymckenzie.tech Astryx theme
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-02T20:26:11Z'
+updated_date: '2026-12-02T21:17:33Z'
 labels:
   - frontend
   - design
@@ -20,5 +21,11 @@ Start from neutral with the experimental theme editor; keep code blocks on Tokyo
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Theme is built with npm run theme:build and screenshots are reviewed
+- [x] #1 Theme is built with npm run theme:build and screenshots are reviewed
 <!-- AC:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+Dark-only joey Astryx theme carried over from the old site: warm near-black surfaces, amber #f0b46a accent, Geist Sans/Mono, 0 contrast problems. AppShell uses the surface variant so short pages have no grey band. Code blocks stay Tokyo Night.
+<!-- SECTION:FINAL_SUMMARY:END -->

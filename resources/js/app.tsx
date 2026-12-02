@@ -1,17 +1,19 @@
+import '@fontsource/geist-sans';
+import '@fontsource/geist-mono';
 import '../css/app.css';
 import { LinkProvider } from '@astryxdesign/core/Link';
 import { Theme } from '@astryxdesign/core/theme';
 import { createInertiaApp, Link, router } from '@inertiajs/react';
 
-import { defaultThemeSlug, themes } from '../../astryx-themes';
+import { defaultThemeSlug, themeModes, themes } from '../../astryx-themes';
 
 void createInertiaApp({
     serverHead: true,
     progress: {
-        color: '#7aa2f7',
+        color: '#f0b46a',
     },
     withApp: (app) => (
-        <Theme theme={themes[defaultThemeSlug]}>
+        <Theme theme={themes[defaultThemeSlug]} mode={themeModes[defaultThemeSlug] ?? 'system'}>
             <LinkProvider component={Link}>{app}</LinkProvider>
         </Theme>
     ),
