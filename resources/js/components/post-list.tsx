@@ -7,6 +7,16 @@ import { VStack } from '@astryxdesign/core/VStack';
 
 import type { Post, Tag } from '@/types/models';
 
+/** Posts arrive newest first; group them by year and keep that order within each year. */
+const byYear = (posts: Post[]): [string, Post[]][] => {
+    const years = new Map<string, Post[]>();
+    for (const post of posts) {
+        const year = post.published_at.slice(0, 4);
+        years.set(year, [...(years.get(year) ?? []), post]);
+    }
+    return [...years];
+};
+
 const PostDate = ({ post }: { post: Post }) => (
     // Posts are dated, not timed: they publish at midnight UTC, so render the day in UTC.
     <Timestamp value={post.published_at} format="date" timezoneID="UTC" hasTooltip={false} />
@@ -42,4 +52,4 @@ const PostList = ({ posts }: { posts: Post[] }) => (
     </List>
 );
 
-export { PostDate, PostList, TagList };
+export { byYear, PostDate, PostList, TagList };

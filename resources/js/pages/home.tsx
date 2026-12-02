@@ -11,7 +11,11 @@ const Home = ({ posts }: { posts: Post[] }) => (
     <SiteLayout>
         <VStack gap={3}>
             <Heading level={1}>Hi, I'm Joey.</Heading>
-            <Text color="secondary">I write software, and every so often I write about writing software.</Text>
+            <Text color="secondary">
+                Software guy. Professional sidequester. Cheap beer enjoyer. I build stuff with Laravel, PHP, and
+                whatever has my attention this month. Mostly code, occasionally opinions, perpetually down a
+                rabbit-hole.
+            </Text>
         </VStack>
         <VStack gap={4}>
             <Heading level={2}>Recent writing</Heading>

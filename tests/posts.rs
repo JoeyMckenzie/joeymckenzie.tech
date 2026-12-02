@@ -93,7 +93,7 @@ async fn a_tag_lists_only_its_published_posts(app: Application) -> laravel::Resu
 }
 
 #[laravel::test]
-async fn home_shows_the_five_most_recent_posts(app: Application) -> laravel::Result<()> {
+async fn home_shows_the_three_most_recent_posts(app: Application) -> laravel::Result<()> {
     Post::factory().count(7).create().await?;
 
     app.get("/")
@@ -101,7 +101,22 @@ async fn home_shows_the_five_most_recent_posts(app: Application) -> laravel::Res
         .assert_ok()
         .assert_inertia()
         .component("home")
-        .has_count("posts", 5);
+        .has_count("posts", 3);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn the_archive_lists_every_published_post_without_drafts(app: Application) -> laravel::Result<()> {
+    Post::factory().count(4).create().await?;
+    create!(Post::factory().draft() { slug: "draft" }).await?;
+
+    app.get("/archive")
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("archive")
+        .has_count("posts", 4);
 
     Ok(())
 }

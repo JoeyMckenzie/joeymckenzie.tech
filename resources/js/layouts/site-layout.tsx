@@ -1,4 +1,7 @@
 import { AppShell } from '@astryxdesign/core/AppShell';
+import { Divider } from '@astryxdesign/core/Divider';
+import { HStack } from '@astryxdesign/core/HStack';
+import { Link } from '@astryxdesign/core/Link';
 import { Section } from '@astryxdesign/core/Section';
 import { TopNav, TopNavHeading, TopNavItem } from '@astryxdesign/core/TopNav';
 import { VStack } from '@astryxdesign/core/VStack';
@@ -13,6 +16,20 @@ const styles = stylex.create({
 const nav = [
     { href: '/', label: 'Home' },
     { href: '/blog', label: 'Blog' },
+    { href: '/now', label: 'Now' },
+    { href: '/uses', label: 'Uses' },
+    { href: '/cv', label: 'CV' },
+];
+
+const footerLinks = [
+    { href: '/archive', label: 'Archive' },
+    { href: '/colophon', label: 'Colophon' },
+];
+
+const socials = [
+    { href: 'https://github.com/joeymckenzie', label: 'GitHub' },
+    { href: 'https://x.com/_joeyMcKenzie', label: 'X' },
+    { href: 'https://linkedin.com/in/joeymckenzie', label: 'LinkedIn' },
 ];
 
 interface Props {
@@ -40,7 +57,32 @@ const SiteLayout = ({ children }: Props) => {
             }
         >
             <Section variant="transparent" maxWidth={760} paddingBlock={8} xstyle={styles.centered}>
-                <VStack gap={8}>{children}</VStack>
+                <VStack gap={8}>
+                    <VStack gap={8}>{children}</VStack>
+                    <VStack gap={6}>
+                        <Divider />
+                        <nav aria-label="Footer">
+                            <HStack gap={4} wrap="wrap">
+                                {footerLinks.map((link) => (
+                                    <Link key={link.href} href={link.href} color="secondary" isStandalone>
+                                        {link.label}
+                                    </Link>
+                                ))}
+                                {socials.map((link) => (
+                                    <Link
+                                        key={link.href}
+                                        href={link.href}
+                                        color="secondary"
+                                        isStandalone
+                                        isExternalLink
+                                    >
+                                        {link.label}
+                                    </Link>
+                                ))}
+                            </HStack>
+                        </nav>
+                    </VStack>
+                </VStack>
             </Section>
         </AppShell>
     );
