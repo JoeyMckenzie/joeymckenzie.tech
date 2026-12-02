@@ -25,7 +25,7 @@ const footerLinks = [
 
 const styles = stylex.create({
     centered: { marginInlineStart: 'auto', marginInlineEnd: 'auto' },
-    header: { borderBottomWidth: 1, borderBottomStyle: 'solid', borderBottomColor: colorVars['--color-border'] },
+    nav: { width: '100%', maxWidth: 776, marginInline: 'auto', paddingInlineEnd: 20 },
     footer: {
         borderTopWidth: 1,
         borderTopStyle: 'solid',
@@ -108,7 +108,7 @@ const SiteLayout = ({ children }: Props) => {
             height="auto"
             variant="surface"
             topNav={
-                <TopNav endContent={<SocialLinks />} xstyle={styles.header}>
+                <TopNav endContent={<SocialLinks />} xstyle={styles.nav}>
                     {nav.map((item) => (
                         <TopNavItem
                             key={item.href}

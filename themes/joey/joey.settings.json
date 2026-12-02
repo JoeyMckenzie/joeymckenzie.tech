@@ -169,6 +169,12 @@
       "value": "0",
       "source": "property",
       "on": "top-nav-item"
+    },
+    {
+      "thing": "border-bottom",
+      "value": "1px solid var(--color-border)",
+      "source": "property",
+      "on": "app-shell-header"
     }
   ],
   "lifted": [],

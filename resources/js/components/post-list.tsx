@@ -4,8 +4,15 @@ import { Text } from '@astryxdesign/core/Text';
 import { Timestamp } from '@astryxdesign/core/Timestamp';
 import { Token } from '@astryxdesign/core/Token';
 import { VStack } from '@astryxdesign/core/VStack';
+import * as stylex from '@stylexjs/stylex';
 
 import type { Post, Tag } from '@/types/models';
+
+// The old site gave each preview about 28px above and below; the spacious density alone is tighter.
+const styles = stylex.create({
+    top: { display: 'block', paddingTop: 20 },
+    bottom: { paddingBottom: 20 },
+});
 
 /** Posts arrive newest first; group them by year and keep that order within each year. */
 const byYear = (posts: Post[]): [string, Post[]][] => {
@@ -33,20 +40,24 @@ const TagList = ({ tags, isLinked = true }: { tags: Tag[]; isLinked?: boolean })
     );
 
 const PostList = ({ posts }: { posts: Post[] }) => (
-    <List hasDividers edge="flush">
+    <List hasDividers edge="flush" density="spacious">
         {posts.map((post) => (
             <ListItem
                 key={post.id}
                 href={`/blog/${post.slug}`}
-                align="first-line"
-                label={post.title}
+                align="start"
+                label={<span {...stylex.props(styles.top)}>{post.title}</span>}
                 description={
-                    <VStack gap={2}>
+                    <VStack gap={3} xstyle={styles.bottom}>
                         <Text type="supporting">{post.description}</Text>
                         <TagList tags={post.tags} isLinked={false} />
                     </VStack>
                 }
-                endContent={<PostDate post={post} />}
+                endContent={
+                    <span {...stylex.props(styles.top)}>
+                        <PostDate post={post} />
+                    </span>
+                }
             />
         ))}
     </List>
