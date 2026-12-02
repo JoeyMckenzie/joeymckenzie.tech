@@ -1,11 +1,12 @@
 import { Link, router } from '@inertiajs/react';
 import * as stylex from '@stylexjs/stylex';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 
 import { Badge, badgeStyles } from '@/components/badge';
 import { Main } from '@/components/main';
 import { PageHeader } from '@/components/page-header';
-import { PostCards } from '@/components/post-card';
+import { PostCard } from '@/components/post-card';
 import { reveal } from '@/components/reveal';
 import { SearchInput } from '@/components/search-input';
 import { SiteLayout } from '@/layouts/site-layout';
@@ -16,7 +17,9 @@ const styles = stylex.create({
     filters: { marginTop: 56, display: 'flex', flexDirection: 'column', gap: 32 },
     tagRow: { display: 'flex', flexWrap: 'wrap', gap: 8 },
     count: { opacity: 0.6 },
-    list: { borderTopWidth: 1, borderTopStyle: 'solid', borderTopColor: colors.border },
+    // Every row carries its own hairline, so a row leaving mid-list takes its line with it.
+    fold: { overflow: 'hidden' },
+    row: { borderTopWidth: 1, borderTopStyle: 'solid', borderTopColor: colors.border },
     empty: {
         display: 'flex',
         flexDirection: 'column',
@@ -70,6 +73,7 @@ const Index = ({ posts, tags, filters }: Props) => {
     const [search, setSearch] = useState(filters.search);
     const searchRef = useRef<HTMLInputElement>(null);
     const listRef = useRef<HTMLDivElement>(null);
+    const reduceMotion = useReducedMotion();
 
     // The server filters, so each settled search is a visit that swaps in the matching posts.
     useEffect(() => {
@@ -108,11 +112,16 @@ const Index = ({ posts, tags, filters }: Props) => {
                     : Math.min(Math.max(current + (event.key === 'j' ? 1 : -1), 0), links.length - 1);
             event.preventDefault();
             links[next].focus({ preventScroll: true });
-            links[next].scrollIntoView({ block: 'center' });
+            links[next].scrollIntoView({ block: 'center', behavior: reduceMotion ? 'auto' : 'smooth' });
         };
         window.addEventListener('keydown', onKeyDown);
         return () => window.removeEventListener('keydown', onKeyDown);
-    }, []);
+    }, [reduceMotion]);
+
+    // Filter visits preserve this page's state, so posts that survive a filter change keep their nodes while the
+    // rest fold away. Rows animate their height rather than popping out of the flow, so the posts below them and
+    // the footer slide instead of jumping.
+    const transition = reduceMotion ? { duration: 0 } : { duration: 0.35, ease: [0.22, 1, 0.36, 1] as const };
 
     return (
         <SiteLayout>
@@ -161,8 +170,24 @@ const Index = ({ posts, tags, filters }: Props) => {
                         ))}
                     </nav>
                     {posts.length > 0 ? (
-                        <div ref={listRef} {...stylex.props(styles.list)}>
-                            <PostCards posts={posts} />
+                        <div ref={listRef}>
+                            <AnimatePresence initial={false}>
+                                {posts.map((post, index) => (
+                                    <motion.div
+                                        key={post.id}
+                                        initial={{ opacity: 0, height: 0 }}
+                                        animate={{ opacity: 1, height: 'auto' }}
+                                        exit={{ opacity: 0, height: 0 }}
+                                        transition={transition}
+                                        {...stylex.props(styles.fold)}
+                                    >
+                                        {/* The first visit's staggered reveal; Motion's own animation is on the wrapper. */}
+                                        <div {...stylex.props(styles.row, reveal(index))}>
+                                            <PostCard post={post} />
+                                        </div>
+                                    </motion.div>
+                                ))}
+                            </AnimatePresence>
                         </div>
                     ) : (
                         <div {...stylex.props(styles.empty)}>
