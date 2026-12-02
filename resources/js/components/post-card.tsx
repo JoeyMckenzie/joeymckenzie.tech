@@ -100,13 +100,18 @@ export function PostCard({ post }: { post: Post }) {
                         <span>{post.reading_minutes} min</span>
                     </div>
                     <h3 {...stylex.props(styles.title)}>
-                        <Link href={`/blog/${post.slug}`} {...stylex.props(styles.titleLink)}>
+                        <Link
+                            href={`/blog/${post.slug}`}
+                            // The handle the blog's `j` / `k` keys move between.
+                            data-post-link
+                            {...stylex.props(styles.titleLink)}
+                        >
                             {post.title}
                         </Link>
                     </h3>
                     <p {...stylex.props(styles.description)}>{post.description}</p>
                     {tag && (
-                        <Badge href={`/tags/${tag.slug}`} style={[badgeStyles.tag, styles.postTag]}>
+                        <Badge href={`/blog?tag=${tag.slug}`} style={[badgeStyles.tag, styles.postTag]}>
                             {tag.slug}
                         </Badge>
                     )}

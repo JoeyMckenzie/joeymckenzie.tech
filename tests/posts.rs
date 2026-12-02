@@ -72,22 +72,64 @@ async fn drafts_and_unknown_posts_are_not_found(app: Application) -> laravel::Re
 }
 
 #[laravel::test]
-async fn a_tag_lists_only_its_published_posts(app: Application) -> laravel::Result<()> {
+async fn the_blog_filters_by_tag_and_search(app: Application) -> laravel::Result<()> {
     let rust = create!(Tag::factory() { slug: "rust" }).await?;
-    let tagged = Post::factory().create().await?;
+    let php = create!(Tag::factory() { slug: "php" }).await?;
+    let ferris = create!(Post::factory() {
+        title: "Ferris goes to Laravel",
+        description: "Crabs everywhere.",
+        published_at: laravel::now() - 2.days(),
+    })
+    .await?;
+    let borrow = create!(Post::factory() {
+        title: "Borrowing",
+        description: "The checker and me.",
+        published_at: laravel::now() - 1.day(),
+    })
+    .await?;
+    let artisan = create!(Post::factory() { title: "Artisan commands" }).await?;
     let draft = Post::factory().draft().create().await?;
-    Post::factory().create().await?;
-    tagged.tags().attach(&rust).await?;
+    ferris.tags().attach(&rust).await?;
+    borrow.tags().attach(&rust).await?;
+    artisan.tags().attach(&php).await?;
     draft.tags().attach(&rust).await?;
 
-    app.get("/tags/rust")
+    app.get("/blog?tag=rust")
+        .await
+        .assert_inertia()
+        .equals("filters.tag", "rust")
+        .has_count("posts", 2)
+        .equals("posts.0.slug", borrow.slug.clone())
+        .equals("posts.1.slug", ferris.slug.clone())
+        // Counts leave out the draft, so the chip says how many posts the filter will show.
+        .equals("tags.0.slug", "php")
+        .equals("tags.0.posts_count", 1)
+        .equals("tags.1.slug", "rust")
+        .equals("tags.1.posts_count", 2);
+
+    // Search ignores case and matches descriptions as well as titles.
+    app.get("/blog?search=CRABS")
+        .await
+        .assert_inertia()
+        .has_count("posts", 1)
+        .equals("posts.0.slug", ferris.slug.clone());
+
+    // A filter that matches nothing is an empty list, not an error.
+    app.get("/blog?tag=rust&search=artisan")
         .await
         .assert_ok()
         .assert_inertia()
-        .component("tags/show")
-        .equals("tag.slug", "rust")
-        .has_count("posts", 1)
-        .equals("posts.0.slug", tagged.slug);
+        .has_count("posts", 0);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn old_tag_pages_redirect_to_the_filtered_blog(app: Application) -> laravel::Result<()> {
+    app.get("/tags/rust")
+        .await
+        .assert_status(301)
+        .assert_header("location", "/blog?tag=rust");
 
     Ok(())
 }

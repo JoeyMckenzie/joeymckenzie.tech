@@ -6,4 +6,3 @@ pub mod images;
 pub mod llms;
 pub mod posts;
 pub mod sitemap;
-pub mod tags;

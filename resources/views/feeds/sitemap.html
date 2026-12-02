@@ -7,6 +7,6 @@
     <url><loc>{{ url("/blog/" ~ post.slug) }}</loc><lastmod>{{ post.published_at|date("%Y-%m-%d") }}</lastmod></url>
 {%- endfor %}
 {%- for tag in tags %}
-    <url><loc>{{ url("/tags/" ~ tag.slug) }}</loc></url>
+    <url><loc>{{ url("/blog?tag=" ~ tag.slug) }}</loc></url>
 {%- endfor %}
 </urlset>

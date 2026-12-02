@@ -56,7 +56,7 @@ test('a post renders its Tokyo Night code block and sets its title and metadata'
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await code.locator('code').textContent());
 });
 
-test('a tag page lists the posts with that tag', async ({ page, request }) => {
+test('the blog filters by tag and search on the server', async ({ page, request }) => {
     await createPost(request, {
         slug: 'rusty',
         title: 'A Rust post',
@@ -70,12 +70,25 @@ test('a tag page lists the posts with that tag', async ({ page, request }) => {
         publishedAt: '2025-01-02T00:00:00Z',
     });
 
+    // A post's tag leads to the blog filtered by it.
     await page.goto('/blog/rusty');
     await page.getByRole('link', { name: 'rust' }).click();
-
-    await expect(page).toHaveURL('/tags/rust');
-    await expect(page.getByRole('link', { name: /A Rust post/ })).toBeVisible();
+    await expect(page).toHaveURL('/blog?tag=rust');
+    await expect(page.getByRole('link', { name: 'A Rust post' })).toBeVisible();
     await expect(page.getByText('A PHP post')).toHaveCount(0);
+
+    // Clicking the applied chip again clears it; searching narrows the list and lands in the URL.
+    await page.getByRole('navigation', { name: 'Tags' }).getByRole('link', { name: /^rust/ }).click();
+    await expect(page).toHaveURL('/blog');
+    await page.keyboard.press('/');
+    await page.keyboard.type('php');
+    await expect(page).toHaveURL('/blog?search=php');
+    await expect(page.getByRole('link', { name: 'A PHP post' })).toBeVisible();
+    await expect(page.getByText('A Rust post')).toHaveCount(0);
+
+    // The old site's tag pages still work.
+    await page.goto('/tags/rust/');
+    await expect(page).toHaveURL('/blog?tag=rust');
 });
 
 test('drafts and unknown posts show the not found page', async ({ page, request }) => {

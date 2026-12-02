@@ -1,14 +1,15 @@
 use laravel::head::Head;
 use laravel::prelude::*;
 
-use crate::http::handlers::{archive, feed, home, images, llms, posts, sitemap, tags};
+use crate::http::handlers::{archive, feed, home, images, llms, posts, sitemap};
 
 pub fn routes(route: &mut Router) {
     route.get("/", home::show);
     route.get("/blog", posts::index);
     route.get("/blog/{slug}", posts::show);
     route.get("/blog/{slug}/index.md", posts::source::show);
-    route.get("/tags/{tag:slug}", tags::show);
+    // Tags used to have their own pages; the blog filters by tag now.
+    route.permanent_redirect("/tags/{tag}", "/blog?tag={tag}");
     route.get("/archive", archive::index).with_head(
         Head::new()
             .title("Archive")

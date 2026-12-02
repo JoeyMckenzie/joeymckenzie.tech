@@ -63,11 +63,17 @@ export const badgeStyles = stylex.create({
 export function Badge({
     variant = 'outline',
     href,
+    isCurrent = false,
+    isFilter = false,
     style,
     children,
 }: {
     variant?: 'solid' | 'outline';
     href?: string;
+    /** Marks a link as the filter currently applied, for the blog's tag chips. */
+    isCurrent?: boolean;
+    /** A filter chip: the visit keeps scroll position and page state, such as the search text. */
+    isFilter?: boolean;
     style?: StyleXStyles;
     children: ReactNode;
 }) {
@@ -79,7 +85,13 @@ export function Badge({
     );
 
     return href != null ? (
-        <Link href={href} {...props}>
+        <Link
+            href={href}
+            aria-current={isCurrent || undefined}
+            preserveScroll={isFilter}
+            preserveState={isFilter}
+            {...props}
+        >
             {children}
         </Link>
     ) : (

@@ -97,7 +97,7 @@ const Show = ({ post, body, older, newer }: Props) => (
                     {post.tags.length > 0 && (
                         <div {...stylex.props(styles.tags, reveal(3))}>
                             {post.tags.map((tag) => (
-                                <Badge key={tag.id} href={`/tags/${tag.slug}`} style={badgeStyles.tag}>
+                                <Badge key={tag.id} href={`/blog?tag=${tag.slug}`} style={badgeStyles.tag}>
                                     {tag.slug}
                                 </Badge>
                             ))}

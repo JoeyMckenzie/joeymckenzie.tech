@@ -29,10 +29,10 @@ describe('PostCards', () => {
         expect(screen.getByText('Feb 13, 2025')).toBeTruthy();
     });
 
-    it('links only the first tag, to its tag page', () => {
+    it('links only the first tag, to the blog filtered by it', () => {
         render(<PostCards posts={[post]} />);
 
-        expect(screen.getByRole('link', { name: 'php' }).getAttribute('href')).toBe('/tags/php');
+        expect(screen.getByRole('link', { name: 'php' }).getAttribute('href')).toBe('/blog?tag=php');
         expect(screen.queryByText('phpstan')).toBeNull();
     });
 });

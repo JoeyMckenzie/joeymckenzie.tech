@@ -57,7 +57,7 @@ async fn the_sitemap_lists_pages_published_posts_and_their_tags(app: Application
         .assert_header("content-type", "application/xml; charset=utf-8")
         .assert_see("<loc>http://localhost/colophon</loc>")
         .assert_see("<loc>http://localhost/blog/published</loc><lastmod>2025-02-13</lastmod>")
-        .assert_see("<loc>http://localhost/tags/rust</loc>")
+        .assert_see("<loc>http://localhost/blog?tag=rust</loc>")
         .assert_dont_see("unfinished")
         .assert_dont_see("secret");
 
