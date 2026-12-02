@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prepares an Amp orb: Postgres 19 (matching Laravel Cloud), Rust, Node dependencies, Backlog.md, Playwright's Chromium, and a built, migrated app.
+# Prepares an Amp orb: Postgres 19 (matching Laravel Cloud), Rust, the Laravel CLI, Node dependencies, Backlog.md, Playwright's Chromium, and a built, migrated app.
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -79,6 +79,14 @@ install_rust() {
 	rustup toolchain install stable --profile minimal --component rustfmt,clippy --no-self-update >/dev/null
 }
 
+# The `laravel` command (`laravel dev`, `laravel route:list`, `laravel queue:work`, ...) for the orb's terminal. The
+# installer puts it in ~/.laravel/bin and adds that to the shell profiles.
+install_laravel_cli() {
+	if [ ! -x "$HOME/.laravel/bin/laravel" ]; then
+		curl -fsSL --compressed https://laravel.com/install.sh | sh -s -- --quiet
+	fi
+}
+
 install_node_dependencies() {
 	if [ ! -f node_modules/.package-lock.json ] || [ package-lock.json -nt node_modules/.package-lock.json ]; then
 		npm ci --no-audit --no-fund
@@ -99,5 +107,6 @@ step "System packages" install_system_packages
 step "Postgres" configure_postgres
 step "Backlog.md" install_backlog
 step "Rust toolchain" install_rust
+step "Laravel CLI" install_laravel_cli
 step "Node dependencies and assets" install_node_dependencies
 step "App build, migrations, and posts" prepare_app
