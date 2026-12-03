@@ -2,7 +2,8 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "dev": "concurrently --kill-others --names server,queue,vite --prefix-colors blue,green,magenta \"npm run dev:server\" \"npm run dev:queue\" \"npm run dev:vite\"",
+        "dev": "multiplex --title laravel-rust-blog \"backlog@cyan,npm run dev:backlog\" \"server@blue,npm run dev:server\" \"queue@green,npm run dev:queue\" \"vite@magenta,npm run dev:vite\"",
+        "dev:backlog": "backlog browser --no-open",
         "dev:server": "nodemon --watch src --watch Cargo.toml --watch Cargo.lock --watch .env --ext rs,toml,lock,env --delay 300ms --signal SIGTERM --exec \"cargo run\"",
         "dev:queue": "nodemon --watch src --watch Cargo.toml --watch Cargo.lock --watch .env --ext rs,toml,lock,env --delay 300ms --signal SIGTERM --exec \"cargo run --quiet -- queue:work\"",
         "dev:vite": "vp dev",
@@ -36,13 +37,13 @@
         "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
     },
     "devDependencies": {
+        "@laravel/multiplex": "^0.4.5",
         "@playwright/test": "^1.65.2",
         "@shikijs/rehype": "^4.6.0",
         "@stylexjs/unplugin": "^0.19.2",
         "@testing-library/dom": "^10.4.2",
         "@testing-library/react": "^16.3.3",
         "@types/node": "^22.13.5",
-        "concurrently": "^10.0.6",
         "gray-matter": "^4.0.3",
         "jsdom": "^31.0.1",
         "laravel-vite-plugin": "^3.2.0",
