@@ -65,6 +65,8 @@ const styles = stylex.create({
         borderStyle: 'solid',
         borderColor: colors.border,
     },
+    // The blog card's thumbnail morphs into this (post-card.tsx).
+    morph: (name: string) => ({ viewTransitionName: name, viewTransitionClass: 'morph' }),
 });
 
 interface Props {
@@ -104,7 +106,13 @@ const Show = ({ post, body, older, newer }: Props) => (
                         </div>
                     )}
                 </header>
-                {post.hero_image && <img src={post.hero_image} alt="" {...stylex.props(styles.hero)} />}
+                {post.hero_image && (
+                    <img
+                        src={post.hero_image}
+                        alt=""
+                        {...stylex.props(styles.hero, styles.morph(`hero-${post.slug}`))}
+                    />
+                )}
                 <Prose html={body} />
                 <PostFooter slug={post.slug} older={older ?? undefined} newer={newer ?? undefined} />
             </article>

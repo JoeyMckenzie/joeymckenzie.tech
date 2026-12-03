@@ -16,7 +16,8 @@ const styles = stylex.create({
         '--selection-bg': colors.primary,
         '--selection-fg': colors.primaryForeground,
     },
-    content: { flex: '1' },
+    // Route changes fade this out and the next page in, under the pinned header (see app.css).
+    content: { flex: '1', viewTransitionName: 'page' },
 });
 
 /** Every page's chrome. Pages put their content in `<Main>`. */

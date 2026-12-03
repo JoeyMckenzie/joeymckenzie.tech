@@ -10,6 +10,8 @@ const styles = stylex.create({
         borderBottomWidth: 1,
         borderBottomStyle: 'solid',
         borderBottomColor: colors.border,
+        // Pinned during route transitions, so content changes under a still header.
+        viewTransitionName: 'site-header',
     },
     nav: {
         marginInline: 'auto',
@@ -44,6 +46,8 @@ const styles = stylex.create({
         bottom: -1,
         height: 1,
         backgroundColor: colors.primary,
+        // Named apart from the pinned header so the underline slides to the new route's item.
+        viewTransitionName: 'nav-active',
     },
     socials: { display: { default: 'flex', [breakpoints.belowSm]: 'none' } },
 });

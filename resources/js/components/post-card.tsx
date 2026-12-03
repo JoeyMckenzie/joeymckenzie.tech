@@ -70,6 +70,8 @@ const styles = stylex.create({
     },
     // Keeps the tag above the stretched `::after` so it stays clickable.
     postTag: { position: 'relative', marginTop: 14 },
+    // Shares its name with the post page's hero, so opening a post morphs the thumbnail into it.
+    morph: (name: string) => ({ viewTransitionName: name, viewTransitionClass: 'morph' }),
     divided: { borderTopWidth: 1, borderTopStyle: 'solid', borderTopColor: colors.border },
 });
 
@@ -92,7 +94,14 @@ export function PostCard({ post }: { post: Post }) {
     return (
         <article {...stylex.props(styles.article, stylex.defaultMarker())}>
             <div {...stylex.props(styles.row)}>
-                {post.hero_image && <img src={post.hero_image} alt="" loading="lazy" {...stylex.props(styles.image)} />}
+                {post.hero_image && (
+                    <img
+                        src={post.hero_image}
+                        alt=""
+                        loading="lazy"
+                        {...stylex.props(styles.image, styles.morph(`hero-${post.slug}`))}
+                    />
+                )}
                 <div {...stylex.props(styles.body)}>
                     <div {...stylex.props(styles.meta)}>
                         <FormattedDate date={post.published_at} />

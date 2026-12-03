@@ -1,5 +1,6 @@
 /* Base styles and the reset, carried over from the old site's globals.css. Everything else is StyleX with the
-   tokens in resources/js/tokens.stylex.ts; prose.css styles article HTML, which StyleX can't reach. */
+   tokens in resources/js/tokens.stylex.ts; prose.css styles article HTML, which StyleX can't reach, and the route
+   view transitions at the bottom style pseudo-elements StyleX can't select. */
 /* StyleX writes into layers (priority1...), so the reset and prose sit in earlier layers that StyleX outranks. */
 @layer reset, prose;
 
@@ -115,3 +116,79 @@
 }
 
 @stylex;
+
+/* Route changes, ported from the old site. The layout names its content `page`, the header `site-header`, its
+   active underline `nav-active`, and post hero images `hero-<slug>` with the `morph` class. */
+::view-transition {
+    pointer-events: none;
+}
+
+/* The footer and background swap at once; only the page content moves. */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+}
+
+::view-transition-old(page) {
+    animation: 140ms ease-in both vt-fade reverse;
+}
+
+::view-transition-new(page) {
+    animation:
+        260ms ease-out 120ms both vt-fade,
+        460ms cubic-bezier(0.22, 1, 0.36, 1) both vt-lift;
+}
+
+@keyframes vt-fade {
+    from {
+        opacity: 0;
+        filter: blur(3px);
+    }
+    to {
+        opacity: 1;
+        filter: blur(0);
+    }
+}
+
+@keyframes vt-lift {
+    from {
+        transform: translateY(14px);
+    }
+    to {
+        transform: none;
+    }
+}
+
+::view-transition-group(site-header) {
+    animation: none;
+    z-index: 100;
+}
+
+::view-transition-old(site-header) {
+    display: none;
+}
+
+::view-transition-new(site-header) {
+    animation: none;
+}
+
+::view-transition-group(nav-active) {
+    animation-duration: 420ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 101;
+}
+
+::view-transition-group(.morph) {
+    animation-duration: 460ms;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+::view-transition-image-pair(.morph) {
+    animation-name: vt-morph-blur;
+}
+
+@keyframes vt-morph-blur {
+    30% {
+        filter: blur(4px);
+    }
+}
