@@ -82,6 +82,14 @@ jobs:
             - name: Build content and assets
               run: npm run build
 
+            # Shiki highlights posts in scripts/build-content.ts at build time; in the browser it has made pages slow.
+            - name: Keep Shiki out of the browser bundle
+              run: |
+                  if grep -rlE 'shiki|oniguruma|tokyo-night' public/build --include='*.js' --include='*.wasm'; then
+                      echo "::error::Shiki reached the browser bundle (files above). Highlight in scripts/build-content.ts at build time instead."
+                      exit 1
+                  fi
+
     e2e:
         name: End-to-end
         runs-on: ubuntu-latest
