@@ -5,7 +5,7 @@ status: In Progress
 assignee:
   - '@amp'
 created_date: '2026-12-02T20:26:07Z'
-updated_date: '2026-12-03T00:39:04Z'
+updated_date: '2026-12-03T00:45:24Z'
 labels:
   - infra
 milestone: m-4
@@ -28,5 +28,5 @@ Cut the domain over once the Cloud deploy is verified, keeping the Pages deploy 
 ## Implementation Notes
 
 <!-- SECTION:NOTES:BEGIN -->
-Checked with the Laravel Cloud MCP on 2026-12-03. joeymckenzie.tech was added to the production environment as the root domain at 00:36 UTC: hostname verified, SSL pending, origin pending. Public DNS still resolves to Cloudflare proxy IPs, and the live domain still serves the old Next.js site. Remaining for cutover: point the Cloudflare DNS record at Cloud per Cloud's domain instructions (Joey, in Cloudflare), wait for SSL and origin to turn active, set APP_URL=https://joeymckenzie.tech so canonicals, the sitemap, and RSS use it, decide on www, then retire the Pages project.
+2026-12-03: Joey pointed Cloudflare at Cloud. Requests for joeymckenzie.tech got 400 from the app because APP_URL was still the laravel.cloud host (production only answers the APP_URL host). Set APP_URL=https://joeymckenzie.tech and redeployed; real visitors now get 200 and the live domain serves the new site, Spotify footer included. The laravel.cloud vanity URL now 400s except /up, which Cloud's kube probes hit and still returns 200. Remaining: Cloud still shows SSL and origin pending for the domain (the site works through Cloudflare meanwhile); confirm they turn active, decide on www, then retire the Cloudflare Pages project.
 <!-- SECTION:NOTES:END -->
