@@ -37,7 +37,7 @@ const styles = stylex.create({
         fontSize: text.label,
         lineHeight: text.labelLineHeight,
         letterSpacing: tracking.label,
-        textTransform: 'uppercase',
+        textTransform: 'lowercase',
         transitionProperty: 'color',
         transitionDuration: '200ms',
     },
@@ -66,7 +66,7 @@ const styles = stylex.create({
         fontSize: text.label,
         lineHeight: text.labelLineHeight,
         letterSpacing: tracking.label,
-        textTransform: 'uppercase',
+        textTransform: 'lowercase',
     },
     sourceLink: {
         color: { default: 'inherit', ':hover': colors.primary },

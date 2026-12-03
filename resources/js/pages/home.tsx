@@ -25,7 +25,7 @@ const styles = stylex.create({
         fontSize: text.label,
         lineHeight: text.labelLineHeight,
         letterSpacing: tracking.label,
-        textTransform: 'uppercase',
+        textTransform: 'lowercase',
         whiteSpace: 'nowrap',
         transitionProperty: 'color',
         transitionDuration: '200ms',

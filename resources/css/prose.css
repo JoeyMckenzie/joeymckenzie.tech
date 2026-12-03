@@ -178,7 +178,7 @@
     font-size: 0.6875rem;
     line-height: 1;
     letter-spacing: 0.18em;
-    text-transform: uppercase;
+    text-transform: lowercase;
 }
 
 [data-prose] .code-copy {

@@ -19,7 +19,7 @@ const styles = stylex.create({
         fontSize: text.label,
         lineHeight: text.labelLineHeight,
         letterSpacing: tracking.label,
-        textTransform: 'uppercase',
+        textTransform: 'lowercase',
     },
     intro: {
         marginTop: 24,

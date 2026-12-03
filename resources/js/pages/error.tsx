@@ -32,7 +32,7 @@ const styles = stylex.create({
         fontSize: text.label,
         lineHeight: text.labelLineHeight,
         letterSpacing: tracking.label,
-        textTransform: 'uppercase',
+        textTransform: 'lowercase',
         transitionProperty: 'color, text-decoration-color',
         transitionDuration: '200ms',
     },

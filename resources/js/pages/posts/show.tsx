@@ -17,7 +17,7 @@ const label = {
     fontSize: text.label,
     lineHeight: text.labelLineHeight,
     letterSpacing: tracking.label,
-    textTransform: 'uppercase',
+    textTransform: 'lowercase',
 } as const;
 
 const styles = stylex.create({

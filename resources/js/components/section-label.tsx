@@ -11,7 +11,7 @@ const styles = stylex.create({
         fontSize: text.label,
         lineHeight: text.labelLineHeight,
         letterSpacing: tracking.label,
-        textTransform: 'uppercase',
+        textTransform: 'lowercase',
         whiteSpace: 'nowrap',
     },
     rule: { flex: '1', height: 1, backgroundColor: colors.border },
