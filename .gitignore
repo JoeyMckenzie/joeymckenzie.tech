@@ -26,3 +26,6 @@
 
 # Amp orb portal links
 /.amp/portals/*
+
+# Hero image variants from `npm run content:build`
+/content/images/**/*.[0-9]*w.webp

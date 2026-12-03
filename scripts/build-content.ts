@@ -1,26 +1,29 @@
 // Renders every post in content/blog/ to HTML, highlighting code with Shiki's Tokyo Night theme, and writes one
 // manifest that `posts:import` loads into Postgres on deploy. Shiki runs here and only here, so pages serve
 // pre-highlighted HTML from the database and the browser never downloads a highlighter.
-import { access, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { access, mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import rehypeShiki from '@shikijs/rehype';
-import type { Element, ElementContent } from 'hast';
+import type { Element, ElementContent, Root, RootContent } from 'hast';
 import type { ShikiTransformer } from 'shiki';
 import matter from 'gray-matter';
-import { imageSize } from 'image-size';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import rehypeSlug from 'rehype-slug';
 import rehypeStringify from 'rehype-stringify';
 import remarkGfm from 'remark-gfm';
 import remarkParse from 'remark-parse';
 import remarkRehype from 'remark-rehype';
+import sharp from 'sharp';
 import { unified } from 'unified';
 
 const POSTS_DIR = 'content/blog';
 const IMAGES_DIR = 'content/images';
 const MANIFEST = 'bootstrap/content/posts.json';
 const WORDS_PER_MINUTE = 200;
+// Smaller copies of each hero beside it as `<name>.<width>w.webp`: 128 for the 64px card thumbnails, 640 to 1536
+// for the post page's srcset (its 736px column at 2x). resources/js/components/hero.ts builds the same names.
+const HERO_WIDTHS = [128, 640, 1280, 1536];
 
 interface Post {
     slug: string;
@@ -63,6 +66,18 @@ const codeBlockControls: ShikiTransformer = {
     },
 };
 
+/** Article images sit below the hero, so they load lazily instead of competing with it, the page's largest paint. */
+const lazyImages = () => (tree: Root) => {
+    const walk = (node: Root | RootContent) => {
+        if (node.type === 'element' && node.tagName === 'img') {
+            node.properties.loading = 'lazy';
+            node.properties.decoding = 'async';
+        }
+        if ('children' in node) node.children.forEach(walk);
+    };
+    walk(tree);
+};
+
 const processor = unified()
     .use(remarkParse)
     .use(remarkGfm)
@@ -75,6 +90,7 @@ const processor = unified()
         properties: { className: ['heading-anchor'], ariaLabel: 'Link to this section' },
     })
     .use(rehypeShiki, { theme: 'tokyo-night', fallbackLanguage: 'text', transformers: [codeBlockControls] })
+    .use(lazyImages)
     .use(rehypeStringify);
 
 const renderPost = async (filename: string, source: string): Promise<Post> => {
@@ -129,8 +145,30 @@ const missingFiles = async (post: Pick<Post, 'html' | 'hero_image'>, imagesDir =
 /** The pixel size of an `/images/...` hero in content/images, or null for any other hero. */
 const heroSize = async (heroImage: string | null, imagesDir = IMAGES_DIR) => {
     if (!heroImage?.startsWith('/images/')) return null;
-    const { width, height } = imageSize(await readFile(join(imagesDir, heroImage.slice('/images/'.length))));
+    // `autoOrient` so a rotated photo reports the size it displays at.
+    const { width, height } = (await sharp(join(imagesDir, heroImage.slice('/images/'.length))).metadata()).autoOrient;
     return { width, height };
+};
+
+/**
+ * Writes the hero's smaller WebP copies (every HERO_WIDTHS entry narrower than the original) and returns their paths.
+ * posts:import uploads them with the rest of content/images; they're build output, so git ignores them.
+ */
+const heroVariants = async (heroImage: string, width: number, imagesDir = IMAGES_DIR): Promise<string[]> => {
+    const source = join(imagesDir, heroImage.slice('/images/'.length));
+    const sourceModified = (await stat(source)).mtimeMs;
+    return Promise.all(
+        HERO_WIDTHS.filter((variant) => variant < width).map(async (variant) => {
+            const target = source.replace(/\.[^./]+$/, `.${variant}w.webp`);
+            const fresh = await stat(target).then(
+                (existing) => existing.mtimeMs >= sourceModified,
+                () => false,
+            );
+            if (!fresh)
+                await sharp(source).autoOrient().resize({ width: variant }).webp({ quality: 80 }).toFile(target);
+            return target;
+        }),
+    );
 };
 
 const buildContent = async (): Promise<Post[]> => {
@@ -150,6 +188,7 @@ const buildContent = async (): Promise<Post[]> => {
         const size = await heroSize(post.hero_image);
         post.hero_width = size?.width ?? null;
         post.hero_height = size?.height ?? null;
+        if (post.hero_image && size) await heroVariants(post.hero_image, size.width);
     }
 
     await mkdir('bootstrap/content', { recursive: true });
@@ -163,5 +202,5 @@ if (import.meta.main) {
     console.log(`Rendered ${posts.length} posts to ${MANIFEST}`);
 }
 
-export { heroSize, missingFiles, renderPost };
+export { heroSize, heroVariants, missingFiles, renderPost };
 export type { Post };

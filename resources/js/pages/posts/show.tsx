@@ -7,6 +7,7 @@ import { Main } from '@/components/main';
 import { PostFooter } from '@/components/post-footer';
 import { Prose } from '@/components/prose';
 import { ReadingProgress } from '@/components/reading-progress';
+import { heroSrcSet } from '@/components/hero';
 import { reveal } from '@/components/reveal';
 import { SiteLayout } from '@/layouts/site-layout';
 import { breakpoints, colors, fonts, radius, text, tracking } from '@/tokens.stylex';
@@ -111,7 +112,12 @@ const Show = ({ post, body, older, newer }: Props) => (
                 {post.hero_image && (
                     <img
                         src={post.hero_image}
+                        srcSet={heroSrcSet(post)}
+                        // The content column is 48rem less 16px of padding a side, and the full viewport below that.
+                        sizes="(min-width: 48rem) calc(48rem - 32px), calc(100vw - 32px)"
                         alt=""
+                        // The page's largest paint: fetch it ahead of the scripts and fonts requested alongside it.
+                        fetchPriority="high"
                         width={post.hero_width ?? undefined}
                         height={post.hero_height ?? undefined}
                         {...stylex.props(styles.hero, styles.morph(`hero-${post.slug}`))}

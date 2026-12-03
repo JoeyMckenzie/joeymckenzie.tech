@@ -4,7 +4,7 @@ Joey McKenzie's personal site and blog: a Laravel for Rust application with an I
 
 ## How posts work
 
-Posts are Markdown files in `content/blog/<slug>.md` with frontmatter (`title`, `description`, `pubDate`, optional `heroImage`, `tags`, `draft: true`). Images and videos live in `content/images/` and posts reference them as `/images/...`; the content build fails when a post links an `/images/...` file that isn't there, or media under any other root path, which nothing serves.
+Posts are Markdown files in `content/blog/<slug>.md` with frontmatter (`title`, `description`, `pubDate`, optional `heroImage`, `tags`, `draft: true`). Images and videos live in `content/images/` and posts reference them as `/images/...`; the content build records each hero's size and writes smaller `<name>.<width>w.webp` copies beside it (git-ignored build output that `posts:import` uploads), which `resources/js/components/hero.ts` turns into the post hero's `srcset` and the cards' thumbnails; the content build fails when a post links an `/images/...` file that isn't there, or media under any other root path, which nothing serves.
 
 1. `npm run content:build` (runs before every `npm run build`) renders each post with unified and highlights code with Shiki's Tokyo Night theme into `bootstrap/content/posts.json`. `scripts/build-content.ts` owns this step.
 2. `posts:import` (`src/content.rs`), run on every deploy, upserts posts and tags from that manifest, deletes posts no longer in `content/`, uploads `content/images/` to the `public` disk, and rewrites image URLs to where the disk serves them.

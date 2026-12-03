@@ -4,6 +4,7 @@ import { Link } from '@inertiajs/react';
 import { breakpoints, colors, fonts, text, tracking } from '@/tokens.stylex';
 import { Badge, badgeStyles } from '@/components/badge';
 import { FormattedDate } from '@/components/formatted-date';
+import { heroAtLeast } from '@/components/hero';
 import { reveal } from '@/components/reveal';
 import type { Post } from '@/types/models';
 
@@ -96,7 +97,7 @@ export function PostCard({ post }: { post: Post }) {
             <div {...stylex.props(styles.row)}>
                 {post.hero_image && (
                     <img
-                        src={post.hero_image}
+                        src={heroAtLeast(post, 64) ?? undefined}
                         alt=""
                         loading="lazy"
                         {...stylex.props(styles.image, styles.morph(`hero-${post.slug}`))}

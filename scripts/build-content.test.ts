@@ -1,7 +1,13 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vite-plus/test';
 
-import { heroSize, missingFiles, renderPost } from './build-content.ts';
+import { mkdtemp, mkdir } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import sharp from 'sharp';
+
+import { heroSize, heroVariants, missingFiles, renderPost } from './build-content.ts';
 
 const post = (frontmatter: string, body = 'Hello.') => `---\n${frontmatter}\n---\n\n${body}\n`;
 const frontmatter = 'title: "Hello"\ndescription: "A post."\npubDate: 2025-02-13\ntags: [Rust, laravel]';
@@ -65,6 +71,11 @@ describe('renderPost', { timeout: 30_000 }, () => {
         expect(rendered.html).toContain('<table>');
     });
 
+    it('lazy-loads article images so they do not compete with the hero', async () => {
+        const { html } = await renderPost('pics.md', post(frontmatter, '![Diagram](/images/blog/diagram.png)'));
+        expect(html).toContain('<img src="/images/blog/diagram.png" alt="Diagram" loading="lazy" decoding="async">');
+    });
+
     it('estimates reading time at 200 words a minute, rounding up', async () => {
         expect((await renderPost('short.md', post(frontmatter, 'word '.repeat(10)))).reading_minutes).toBe(1);
         expect((await renderPost('long.md', post(frontmatter, 'word '.repeat(401)))).reading_minutes).toBe(3);
@@ -102,5 +113,24 @@ describe('heroSize', () => {
         expect(await heroSize('/images/blog/ziggin-around.jpg')).toEqual({ width: 1161, height: 1169 });
         expect(await heroSize('https://images.example.com/hero.webp')).toBeNull();
         expect(await heroSize(null)).toBeNull();
+    });
+});
+
+describe('heroVariants', () => {
+    it('writes a WebP copy at each width narrower than the original, named for hero.ts', async () => {
+        const dir = await mkdtemp(join(tmpdir(), 'heroes-'));
+        await mkdir(join(dir, 'blog'));
+        await sharp({ create: { width: 1000, height: 500, channels: 3, background: '#f0b46a' } })
+            .png()
+            .toFile(join(dir, 'blog/wide.png'));
+
+        const written = await heroVariants('/images/blog/wide.png', 1000, dir);
+
+        expect(written.map((path) => path.slice(dir.length))).toEqual(['/blog/wide.128w.webp', '/blog/wide.640w.webp']);
+        const sizes = await Promise.all(written.map(async (path) => sharp(path).metadata()));
+        expect(sizes.map(({ format, width, height }) => [format, width, height])).toEqual([
+            ['webp', 128, 64],
+            ['webp', 640, 320],
+        ]);
     });
 });
