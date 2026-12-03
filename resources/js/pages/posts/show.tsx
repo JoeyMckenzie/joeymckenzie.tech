@@ -60,6 +60,8 @@ const styles = stylex.create({
     hero: {
         marginBottom: 48,
         width: '100%',
+        // With the width and height attributes, the browser reserves the hero's aspect ratio before it loads.
+        height: 'auto',
         borderRadius: radius.lg,
         borderWidth: 1,
         borderStyle: 'solid',
@@ -110,6 +112,8 @@ const Show = ({ post, body, older, newer }: Props) => (
                     <img
                         src={post.hero_image}
                         alt=""
+                        width={post.hero_width ?? undefined}
+                        height={post.hero_height ?? undefined}
                         {...stylex.props(styles.hero, styles.morph(`hero-${post.slug}`))}
                     />
                 )}

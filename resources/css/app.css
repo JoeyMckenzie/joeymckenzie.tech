@@ -6,9 +6,30 @@
 
 @import './prose.css' layer(prose);
 
+/* Arial sized to Geist's metrics, as next/font did on the old site: text painted before the web fonts load takes the
+   same space, so it doesn't reflow and shift the page when they swap in. Liberation Sans is Arial's metric twin on
+   Linux. Values from the font files with next/font's (capsize) formula. */
+@font-face {
+    font-family: 'Geist Fallback';
+    src: local('Arial'), local('Liberation Sans');
+    size-adjust: 105.52%;
+    ascent-override: 95.24%;
+    descent-override: 27.96%;
+    line-gap-override: 0%;
+}
+
+@font-face {
+    font-family: 'Geist Mono Fallback';
+    src: local('Arial'), local('Liberation Sans');
+    size-adjust: 135.91%;
+    ascent-override: 73.95%;
+    descent-override: 21.71%;
+    line-gap-override: 0%;
+}
+
 :root {
-    --font-geist-sans: 'Geist Variable';
-    --font-geist-mono: 'Geist Mono Variable';
+    --font-geist-sans: 'Geist Variable', 'Geist Fallback';
+    --font-geist-mono: 'Geist Mono Variable', 'Geist Mono Fallback';
 }
 
 @layer reset {

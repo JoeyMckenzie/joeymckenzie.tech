@@ -11,6 +11,8 @@ fn entry(slug: &str, tags: &[&str], draft: bool) -> serde_json::Value {
         "description": "A description.",
         "published_on": "2025-02-13",
         "hero_image": "/images/blog/hero.webp",
+        "hero_width": 1200,
+        "hero_height": 630,
         "tags": tags,
         "draft": draft,
         "reading_minutes": 4,
@@ -62,6 +64,7 @@ async fn importing_loads_posts_and_points_images_at_the_public_disk(app: Applica
         .await?
         .unwrap();
     assert_eq!(post.hero_image.as_deref(), Some(hero_url.as_str()));
+    assert_eq!((post.hero_width, post.hero_height), (Some(1200), Some(630)));
     assert!(post.html.contains(&format!("src=\"{diagram_url}\"")), "{}", post.html);
     assert_eq!(
         post.published_at.map(|at| at.to_string()).as_deref(),

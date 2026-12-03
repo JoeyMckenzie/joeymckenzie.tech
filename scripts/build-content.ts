@@ -8,6 +8,7 @@ import rehypeShiki from '@shikijs/rehype';
 import type { Element, ElementContent } from 'hast';
 import type { ShikiTransformer } from 'shiki';
 import matter from 'gray-matter';
+import { imageSize } from 'image-size';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import rehypeSlug from 'rehype-slug';
 import rehypeStringify from 'rehype-stringify';
@@ -27,6 +28,9 @@ interface Post {
     description: string;
     published_on: string;
     hero_image: string | null;
+    // The hero's pixel size, so the post page reserves its space before it loads.
+    hero_width: number | null;
+    hero_height: number | null;
     tags: string[];
     draft: boolean;
     reading_minutes: number;
@@ -88,6 +92,8 @@ const renderPost = async (filename: string, source: string): Promise<Post> => {
         // gray-matter yields a Date for an unquoted YAML date and a string for a quoted one.
         published_on: data.pubDate instanceof Date ? data.pubDate.toISOString().slice(0, 10) : String(data.pubDate),
         hero_image: data.heroImage ? String(data.heroImage) : null,
+        hero_width: null,
+        hero_height: null,
         tags: (data.tags ?? []).map((tag: unknown) => String(tag).toLowerCase()),
         draft: data.draft === true,
         reading_minutes: Math.max(1, Math.ceil((content.match(/[A-Za-z'-]+/g)?.length ?? 0) / WORDS_PER_MINUTE)),
@@ -120,6 +126,13 @@ const missingFiles = async (post: Pick<Post, 'html' | 'hero_image'>, imagesDir =
     return missing.filter((path): path is string => path !== null);
 };
 
+/** The pixel size of an `/images/...` hero in content/images, or null for any other hero. */
+const heroSize = async (heroImage: string | null, imagesDir = IMAGES_DIR) => {
+    if (!heroImage?.startsWith('/images/')) return null;
+    const { width, height } = imageSize(await readFile(join(imagesDir, heroImage.slice('/images/'.length))));
+    return { width, height };
+};
+
 const buildContent = async (): Promise<Post[]> => {
     const filenames = (await readdir(POSTS_DIR)).filter((filename) => filename.endsWith('.md')).sort();
     const posts = await Promise.all(
@@ -133,6 +146,12 @@ const buildContent = async (): Promise<Post[]> => {
     ).flat();
     if (broken.length > 0) throw new Error(`Posts link files the site doesn't serve:\n${broken.join('\n')}`);
 
+    for (const post of posts) {
+        const size = await heroSize(post.hero_image);
+        post.hero_width = size?.width ?? null;
+        post.hero_height = size?.height ?? null;
+    }
+
     await mkdir('bootstrap/content', { recursive: true });
     await writeFile(MANIFEST, JSON.stringify(posts));
 
@@ -144,5 +163,5 @@ if (import.meta.main) {
     console.log(`Rendered ${posts.length} posts to ${MANIFEST}`);
 }
 
-export { missingFiles, renderPost };
+export { heroSize, missingFiles, renderPost };
 export type { Post };

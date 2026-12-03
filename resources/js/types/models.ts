@@ -9,6 +9,8 @@ export interface Post {
     title: string;
     description: string;
     hero_image: string | null;
+    hero_width: number | null;
+    hero_height: number | null;
     reading_minutes: number;
     published_at: string;
     tags: Tag[];

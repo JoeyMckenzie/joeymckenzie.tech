@@ -24,6 +24,10 @@ pub struct Entry {
     pub description: String,
     pub published_on: String,
     pub hero_image: Option<String>,
+    #[serde(default)]
+    pub hero_width: Option<i32>,
+    #[serde(default)]
+    pub hero_height: Option<i32>,
     pub tags: Vec<String>,
     pub draft: bool,
     pub reading_minutes: i32,
@@ -89,6 +93,8 @@ async fn save(entry: &Entry, image_urls: &BTreeMap<String, String>) -> laravel::
             title: &entry.title,
             description: &entry.description,
             hero_image: hero_image,
+            hero_width: entry.hero_width,
+            hero_height: entry.hero_height,
             reading_minutes: entry.reading_minutes,
             markdown: &entry.markdown,
             html: link_images(&entry.html, image_urls),

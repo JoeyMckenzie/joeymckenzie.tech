@@ -14,6 +14,9 @@ pub struct Post {
     pub title: String,
     pub description: String,
     pub hero_image: Option<String>,
+    /// The hero's pixel size, rendered on its `<img>` so the page reserves its space before it loads.
+    pub hero_width: Option<i32>,
+    pub hero_height: Option<i32>,
     pub reading_minutes: i32,
     #[serde(skip)]
     pub markdown: String,

@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vite-plus/test';
 
-import { missingFiles, renderPost } from './build-content.ts';
+import { heroSize, missingFiles, renderPost } from './build-content.ts';
 
 const post = (frontmatter: string, body = 'Hello.') => `---\n${frontmatter}\n---\n\n${body}\n`;
 const frontmatter = 'title: "Hello"\ndescription: "A post."\npubDate: 2025-02-13\ntags: [Rust, laravel]';
@@ -93,5 +93,14 @@ describe('missingFiles', () => {
             '/assets/blog/old.webm',
             '/images/nope.jpg',
         ]);
+    });
+});
+
+describe('heroSize', () => {
+    it('reads the pixel size of a hero in content/images, and skips heroes hosted elsewhere', async () => {
+        expect(await heroSize('/images/blog/who-is-json.webp')).toEqual({ width: 960, height: 657 });
+        expect(await heroSize('/images/blog/ziggin-around.jpg')).toEqual({ width: 1161, height: 1169 });
+        expect(await heroSize('https://images.example.com/hero.webp')).toBeNull();
+        expect(await heroSize(null)).toBeNull();
     });
 });

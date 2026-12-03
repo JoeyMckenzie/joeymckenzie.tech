@@ -10,6 +10,8 @@ const post: Post = {
     title: 'Sharing types with PHPStan',
     description: 'Statically analyzed PHP.',
     hero_image: null,
+    hero_width: null,
+    hero_height: null,
     reading_minutes: 4,
     // Midnight UTC is still the 12th west of UTC; the card must show the day the post was published.
     published_at: '2025-02-13T00:00:00Z',
