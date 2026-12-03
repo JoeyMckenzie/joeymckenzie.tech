@@ -5,7 +5,7 @@ status: Done
 assignee:
   - '@amp'
 created_date: '2026-12-02T20:26:07Z'
-updated_date: '2026-12-03T00:55:30Z'
+updated_date: '2026-12-03T03:07:36Z'
 labels:
   - infra
 milestone: m-4
@@ -21,8 +21,8 @@ Cut the domain over once the Cloud deploy is verified, keeping the Pages deploy 
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Domain serves from Cloud over HTTPS
-- [ ] #2 Old Pages project is retired
+- [x] #1 Domain serves from Cloud over HTTPS
+- [x] #2 Old Pages project is retired
 <!-- AC:END -->
 
 ## Implementation Notes
