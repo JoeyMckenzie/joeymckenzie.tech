@@ -68,12 +68,14 @@ const styles = stylex.create({
         borderStyle: 'solid',
         borderColor: colors.border,
     },
+    draft: { color: colors.primary },
     // The blog card's thumbnail morphs into this (post-card.tsx).
     morph: (name: string) => ({ viewTransitionName: name, viewTransitionClass: 'morph' }),
 });
 
 interface Props {
-    post: Post;
+    /** Only a local preview of a draft has no publish date (`posts::show`). */
+    post: Omit<Post, 'published_at'> & { published_at: string | null };
     /** The article as HTML, rendered and highlighted by `npm run content:build` and stored by `posts:import`. */
     body: string;
     older: Post | null;
@@ -88,7 +90,11 @@ const Show = ({ post, body, older, newer }: Props) => (
                 <header {...stylex.props(styles.header)}>
                     <div {...stylex.props(styles.topRow, reveal(0))}>
                         <div {...stylex.props(styles.meta)}>
-                            <FormattedDate date={post.published_at} />
+                            {post.published_at ? (
+                                <FormattedDate date={post.published_at} />
+                            ) : (
+                                <span {...stylex.props(styles.draft)}>draft</span>
+                            )}
                             <span aria-hidden>&middot;</span>
                             <span>{post.reading_minutes} min read</span>
                         </div>

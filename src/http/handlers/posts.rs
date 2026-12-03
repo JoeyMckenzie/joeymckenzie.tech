@@ -49,23 +49,36 @@ pub async fn index(Query(filters): Query<PostFilters>) -> laravel::Result<Page> 
 }
 
 pub async fn show(Params(slug): Params<String>) -> laravel::Result<Page> {
-    let post = Post::published()
+    // Locally a draft or scheduled post renders at its URL, so it can be read while it's written. Lists, feeds, and
+    // the sitemap stay on `Post::published()` everywhere.
+    let posts = if laravel::config().app.env.is_local() {
+        Post::query()
+    } else {
+        Post::published()
+    };
+    let post = posts
         .filter(Post::slug.eq(&slug))
         .with(Post::tags)
         .first()
         .await?
         .ok_or_else(|| laravel::abort(404))?;
 
-    let older = Post::published()
-        .filter(Post::published_at.lt(post.published_at))
-        .first()
-        .await?;
-    let newer = Post::query()
-        .filter(Post::published_at.is_past())
-        .filter(Post::published_at.gt(post.published_at))
-        .order_by(Post::published_at.asc())
-        .first()
-        .await?;
+    let (older, newer) = match post.published_at {
+        Some(published_at) => (
+            Post::published()
+                .filter(Post::published_at.lt(published_at))
+                .first()
+                .await?,
+            Post::query()
+                .filter(Post::published_at.is_past())
+                .filter(Post::published_at.gt(published_at))
+                .order_by(Post::published_at.asc())
+                .first()
+                .await?,
+        ),
+        // A draft has no place in the timeline yet.
+        None => (None, None),
+    };
 
     head::merge(&post);
 
