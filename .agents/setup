@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
-# Prepares an Amp orb: Postgres 19 (matching Laravel Cloud), Rust, the Laravel CLI, Node dependencies, Backlog.md, Playwright's Chromium, and a built, migrated app.
+# Prepares an Amp orb: Postgres 19 (matching Laravel Cloud), Rust, the Laravel CLI, Node dependencies, Backlog.md, Playwright's Chromium, prek's Git hooks, and a built, migrated app.
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 PG_VERSION=19
 BACKLOG_VERSION=1.57.4
+PREK_VERSION=0.6.0
+CARGO_AUDIT_VERSION=0.23.0
 
 step() {
 	local started=$SECONDS
@@ -96,6 +98,33 @@ install_node_dependencies() {
 	npx playwright install --with-deps chromium
 }
 
+# prek runs the Git hooks in prek.toml; its pre-push hooks need cargo-audit, which installs from a release binary
+# instead of a minutes-long `cargo install`.
+install_git_hooks() {
+	export PATH="$(uv tool dir --bin):$PATH"
+	if [ "$(prek --version 2>/dev/null)" != "prek $PREK_VERSION" ]; then
+		uv tool install --force "prek==$PREK_VERSION"
+	fi
+	if [ "$(cargo audit --version 2>/dev/null)" != "cargo-audit-audit $CARGO_AUDIT_VERSION" ]; then
+		local dir name=cargo-audit-x86_64-unknown-linux-musl-v$CARGO_AUDIT_VERSION
+		dir=$(mktemp -d)
+		curl -fsSL "https://github.com/rustsec/rustsec/releases/download/cargo-audit/v$CARGO_AUDIT_VERSION/$name.tgz" |
+			tar -xz -C "$dir"
+		install -m 755 "$dir/$name/cargo-audit" "$HOME/.cargo/bin/cargo-audit"
+		rm -rf "$dir"
+	fi
+	# Orbs set a global core.hooksPath whose prepare-commit-msg adds the co-author trailer, and git then ignores
+	# .git/hooks. Point this repo back at .git/hooks for prek and forward prepare-commit-msg to the global hook.
+	git config --local core.hooksPath .git/hooks
+	cat >.git/hooks/prepare-commit-msg <<-'EOF'
+		#!/bin/sh
+		hook="$(git config --global --get core.hooksPath)/prepare-commit-msg"
+		if [ -x "$hook" ]; then exec "$hook" "$@"; fi
+	EOF
+	chmod +x .git/hooks/prepare-commit-msg
+	prek install --prepare-hooks
+}
+
 prepare_app() {
 	cargo build --locked --all-targets
 	[ -f .env ] || cargo run --quiet -- key:generate
@@ -109,4 +138,5 @@ step "Backlog.md" install_backlog
 step "Rust toolchain" install_rust
 step "Laravel CLI" install_laravel_cli
 step "Node dependencies and assets" install_node_dependencies
+step "Git hooks" install_git_hooks
 step "App build, migrations, and posts" prepare_app

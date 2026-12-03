@@ -13,6 +13,43 @@ concurrency:
     cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+    hooks:
+        name: Hooks
+        runs-on: ubuntu-latest
+        env:
+            # The Rust and Frontend jobs run these with their toolchains and dependencies installed.
+            SKIP: cargo-fmt,cargo-clippy,vp-check,tsc,content-build
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+
+            - uses: j178/prek-action@ffc18817213fd6a7359ef0c4a8f3bcbc1590bee2 # v3.1.2
+              with:
+                  prek-version: 0.6.0
+
+    commits:
+        name: Conventional commits
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  fetch-depth: 0
+                  persist-credentials: false
+
+            # The commit-msg hook only runs where someone installed it, so check every pushed commit here too.
+            - name: Check commit messages
+              env:
+                  BEFORE: ${{ github.event.pull_request.base.sha || github.event.before }}
+                  AFTER: ${{ github.event.pull_request.head.sha || github.sha }}
+              run: |
+                  if [ -z "$BEFORE" ] || [ "$BEFORE" = 0000000000000000000000000000000000000000 ]; then
+                      range="$AFTER^!"
+                  else
+                      range="$BEFORE..$AFTER"
+                  fi
+                  pipx run --spec commitizen==4.20.1 cz check --rev-range "$range"
+
     rust:
         name: Rust
         runs-on: ubuntu-latest
@@ -37,16 +74,18 @@ jobs:
             CARGO_BUILD_BUILD_DIR: '{workspace-root}/target'
             DATABASE_URL: postgres://postgres:password@127.0.0.1:5432/laravel
         steps:
-            - uses: actions/checkout@v7
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
 
-            - uses: dtolnay/rust-toolchain@stable
+            - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
               with:
                   components: rustfmt, clippy
 
             - name: Check formatting
               run: cargo fmt --check
 
-            - uses: Swatinem/rust-cache@v2
+            - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
               with:
                   cache-on-failure: true
 
@@ -60,9 +99,11 @@ jobs:
         name: Frontend
         runs-on: ubuntu-latest
         steps:
-            - uses: actions/checkout@v7
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
 
-            - uses: actions/setup-node@v7
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
               with:
                   node-version: 24
                   cache: npm
@@ -114,15 +155,17 @@ jobs:
             # playwright.config.ts points the app at this database; the rest comes from .env.example.
             E2E_DATABASE_URL: postgres://postgres:password@127.0.0.1:5432/laravel_e2e
         steps:
-            - uses: actions/checkout@v7
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
 
-            - uses: dtolnay/rust-toolchain@stable
+            - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
 
-            - uses: Swatinem/rust-cache@v2
+            - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
               with:
                   cache-on-failure: true
 
-            - uses: actions/setup-node@v7
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
               with:
                   node-version: 24
                   cache: npm
@@ -142,7 +185,7 @@ jobs:
             - name: Run Playwright
               run: npm run test:e2e
 
-            - uses: actions/upload-artifact@v7
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               if: failure()
               with:
                   name: playwright-report

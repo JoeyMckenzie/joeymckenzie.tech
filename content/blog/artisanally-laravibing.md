@@ -8,7 +8,7 @@ tags: [laravel]
 
 So I've been working on a lot of weird, fun, and random side projects lately to really ~~make my self somewhat employable~~ see how far I could push vibin' with Laravel (obviously). It's been great fun so far, and I'm really enjoying working with the `laravel/ai` package. I've been using it to build an army of application agents, each tailored to accomplish small tasks within its respective application domain.
 
-It's been a lot of fun, and I feel like I've found a system that works for me to responsibly Laravibe with some level of confidence that the side project code that I'm not writing myself (and in some cases, not even reading because f#@k it, it's a side project) is not _total_ garbage. With the onset of accepting our agentic overlords, we've shifted mindsets: code is cheap to write, and anyone can build almost anything now. 
+It's been a lot of fun, and I feel like I've found a system that works for me to responsibly Laravibe with some level of confidence that the side project code that I'm not writing myself (and in some cases, not even reading because f#@k it, it's a side project) is not _total_ garbage. With the onset of accepting our agentic overlords, we've shifted mindsets: code is cheap to write, and anyone can build almost anything now.
 
 What I've experienced, though, is that code is still expensive to _get_ right. The wrong decision when building a product is costly when made up front with nothing in the way to stop it. Through my escapades, I've landed somewhere I'm really enjoying in keeping the guardrails in place to let the agents run wild, knowing the checks and balances in place in the code will always, more or less, guide them to do the right thing.
 
@@ -62,7 +62,7 @@ The most important pieces here are the max reinforcement, using [bleeding edge](
 
 I also bring a few extras along for the ride in the form of plugins:
 
-#### [phpstan-strict-rules](https://github.com/phpstan/phpstan-strict-rules) 
+#### [phpstan-strict-rules](https://github.com/phpstan/phpstan-strict-rules)
 
 For basically banning PHP code that made WordPress popular (no use of `empty`, no loose comparisons, etc.). This works really well with agents and forces them to write PHP like it's 2026 and not 2009. I particularly love the `disallowedShortTernary` as I'll catch Claude every now again using the `?:` operator instead of a `??` null coalescer expanded a bit to get the same effect, but safer for those truthy/falsy evaluations. It's a great addition if you're into maximum strictness when writing PHP and it keeps your agents on their toes when guessing that next token.
 
@@ -134,7 +134,7 @@ I'm codifing the rules that `Billing/` and `Payments/` can _only_ depend on anyt
 
 ## Testing tests
 
-It goes without saying that agents are good at writing tests. I need to shamefully admit that I _rarely_ fine-tooth comb review PHPUnit tests from Claude. If it passes the eye glance test, it's _probably_ good enough for the code's sake. But tests are artifacts of requirements at the time, and when they break (not if), we have to rewrite them. 
+It goes without saying that agents are good at writing tests. I need to shamefully admit that I _rarely_ fine-tooth comb review PHPUnit tests from Claude. If it passes the eye glance test, it's _probably_ good enough for the code's sake. But tests are artifacts of requirements at the time, and when they break (not if), we have to rewrite them.
 
 The flip side of that coin is having confidence that a test is actually good enough to be trusted, and that's where [infection](https://infection.github.io/guide/) comes in. Pest has a mutation plugin as well, and it works similarly to infection. I've been using infection to change the mindset of my agent's output from writing tests just because I mentioned TDD in my `CLAUDE.md` to writing tests that are defensible over time. Infection has a great example of this on their home page that I'll reiterate here. Take for example a simple function that does something like:
 
@@ -242,7 +242,7 @@ If Jira was a person:
 
 I'm a Linear man myself (as the good lord intented), so you can miss me with those Atlassian products. It goes without saying a lot of our time is more than likely spent looking at backlog/sprint dashboards. When I'm vibing away on my Laravel projects that will inevitably go nowhere, however, I don't want or need a full blown ticket management app to collect my thoughts for my agent army to work through. That's where [backlog](https://github.com/MrLesk/Backlog.md) comes in.
 
-I used [taskwarrior](https://taskwarrior.org/) for years, though I've found given the onset of the agentic age, backlog is exactly what I've been looking for all this time. 
+I used [taskwarrior](https://taskwarrior.org/) for years, though I've found given the onset of the agentic age, backlog is exactly what I've been looking for all this time.
 
 ![backlog screenshot](/images/blog/artisanally-laravibing/backlog-board.webp)
 
@@ -286,6 +286,6 @@ Also, manage your skills from a singular source. Much like dotfile utilities exi
 
 ## Something something profit
 
-There's probably _a lot_ I'm not doing here that could optimize how I Laravibe even harder, but this is what's been working for me. I just wrapped my mind around loops, only to find out we've moved on to [graphs](https://x.com/steipete/status/2078277297791189132?s=20) now. I have no fucking clue what's coming next, but I know I'm excited to learn it and have it inevitably contribute to my AI psychosis and perpetual fear of unemployment. 
+There's probably _a lot_ I'm not doing here that could optimize how I Laravibe even harder, but this is what's been working for me. I just wrapped my mind around loops, only to find out we've moved on to [graphs](https://x.com/steipete/status/2078277297791189132?s=20) now. I have no fucking clue what's coming next, but I know I'm excited to learn it and have it inevitably contribute to my AI psychosis and perpetual fear of unemployment.
 
 I'm just gonna enjoy the ride and see where it takes me. Until next time, friend!

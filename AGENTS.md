@@ -40,6 +40,7 @@ A post with no `published_at` (a draft) or a future one is hidden and 404s. Each
 - Typecheck frontend: `npm run types:check`
 - Lint/format frontend: `npm run check` / `npm run check:fix`
 - Build frontend assets: `npm run build` (or `npm run build:ssr` for SSR)
+- Run Git hooks: `prek run --all-files` (`prek.toml`). `prek install` sets up pre-commit (hygiene, `cargo fmt`, clippy, `vp check`, `tsc`, the content build, zizmor on workflows), commit-msg (commitizen), and pre-push (`npm audit`, `cargo audit`); `.agents/setup` installs them in orbs. Locally, install `prek` and `cargo-audit` first. Fix what a hook reports and commit again; don't bypass hooks with `--no-verify`.
 
 ## Deploying
 
@@ -56,6 +57,7 @@ The footer's Spotify now-playing widget polls `GET /now-playing` (`src/spotify.r
 - Write expressive, direct, idiomatic Rust. Favor clear domain names, short cohesive functions, and shallow structure over layers of indirection (no speculative repositories or abstract wrappers). Use comments sparingly—only for a non-obvious *why*, never to narrate what the code does.
 - Return `laravel::Result` from fallible code and let `?` convert foreign errors; add `.context()` where a low-level error wouldn't say what the app was doing. Don't add `anyhow`.
 - Log with `tracing` macros and structured fields, not interpolated strings.
+- Write Conventional Commit messages (`feat: ...`, `fix(blog): ...`, `chore: ...`; types `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`). The commit-msg hook and CI's Conventional commits job reject anything else.
 - Keep tests straightforward and focused on app behavior. Write HTTP feature tests (`app.get`, etc.) with subsystem fakes (`storage::fake`, etc.), and test commands with `app.command_args`. Don't test framework behavior itself.
 
 ## Tasks

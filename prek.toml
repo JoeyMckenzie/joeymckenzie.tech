@@ -1,0 +1,91 @@
+# Git hooks, run by prek (https://prek.j178.dev). `prek install` sets up every stage below; CI's Hooks job runs the
+# pre-commit stage on all files. Hooks that fix files (formatters, whitespace) fail after fixing: re-stage and commit.
+default_install_hook_types = ["pre-commit", "commit-msg", "pre-push"]
+default_stages = ["pre-commit"]
+
+[[repos]]
+repo = "builtin"
+hooks = [
+    { id = "trailing-whitespace", args = ["--markdown-linebreak-ext=md"] },
+    { id = "end-of-file-fixer" },
+    { id = "mixed-line-ending", args = ["--fix=lf"] },
+    { id = "check-yaml" },
+    { id = "check-toml" },
+    { id = "check-json" },
+    { id = "check-merge-conflict" },
+    { id = "check-case-conflict" },
+    # Post videos run to a few MB; anything bigger belongs somewhere other than git.
+    { id = "check-added-large-files", args = ["--maxkb=8192"] },
+    { id = "detect-private-key" },
+]
+
+[[repos]]
+repo = "https://github.com/zizmorcore/zizmor-pre-commit"
+rev = "v1.33.1"
+hooks = [{ id = "zizmor" }]
+
+[[repos]]
+repo = "https://github.com/commitizen-tools/commitizen"
+rev = "v4.20.1"
+hooks = [{ id = "commitizen" }]
+
+[[repos]]
+repo = "local"
+
+[[repos.hooks]]
+id = "cargo-fmt"
+name = "cargo fmt"
+language = "system"
+entry = "cargo fmt"
+types = ["rust"]
+pass_filenames = false
+
+[[repos.hooks]]
+id = "cargo-clippy"
+name = "cargo clippy"
+language = "system"
+entry = "cargo clippy --all-targets -- -D warnings"
+files = '(\.rs|^Cargo\.(toml|lock))$'
+pass_filenames = false
+
+[[repos.hooks]]
+id = "vp-check"
+name = "vp check"
+language = "system"
+entry = "npx vp check --fix --no-error-on-unmatched-pattern"
+types_or = ["ts", "tsx", "javascript", "json", "css", "yaml", "toml"]
+
+[[repos.hooks]]
+id = "tsc"
+name = "tsc"
+language = "system"
+entry = "npm run types:check"
+types_or = ["ts", "tsx"]
+pass_filenames = false
+
+# The content build fails on broken /images links in posts.
+[[repos.hooks]]
+id = "content-build"
+name = "content build"
+language = "system"
+entry = "npm run content:build"
+files = '^(content/|scripts/build-content\.ts$)'
+pass_filenames = false
+
+[[repos.hooks]]
+id = "npm-audit"
+name = "npm audit"
+language = "system"
+entry = "npm audit"
+stages = ["pre-push"]
+always_run = true
+pass_filenames = false
+
+[[repos.hooks]]
+id = "cargo-audit"
+name = "cargo audit"
+language = "system"
+entry = "cargo audit"
+stages = ["pre-push"]
+always_run = true
+pass_filenames = false
