@@ -477,7 +477,7 @@ nx serve todos
 
 and we should see the typical output that is displayed when running a similar `ng serve` command in a single project Angular workspace. Once our application is finished building and served for the browser, go ahead and navigate to `localhost:4200` with your Redux Devtools open in the dev console. Live action demo:
 
-[Exploring Nx with todos](/asset/blog/angular-nx-monorepos/exploring_nx_todos.webm)
+[Exploring Nx with todos](/images/blog/angular-nx-monorepos/exploring_nx_todos.webm)
 
 We've got ourselves a working todo application built with Nx and composable shared libraries! Since we've built out our todos libraries in common form, _any_ application we wish to write in the future has access to all of the code that powers our todos app - no code duplication required, and two entirely separate/independent applications coexisting in the same workspace. Pretty cool, huh?
 

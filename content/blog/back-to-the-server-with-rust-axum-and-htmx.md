@@ -831,7 +831,7 @@ I've sprinkled in some htmx directives with `hx-post`, `hx-target`, and `hx-swap
 - `hx-swap="innerHTML"` means we'll drop the hypertext returned from our `add_todo` handler as a child element of
   our `<div id="todos" />` tag
 
-With our Tailwind and axum server processes still running in watch mode, we should be good to start trying things out now. With our homepage refreshed, we can start [adding todos](/assets/blog/rust-htmx-askama/full_demo.mp4). I've expanded the network while we create a few todos to show off htmx making form requests for us and returning the askama templated hypertext back to us.
+With our Tailwind and axum server processes still running in watch mode, we should be good to start trying things out now. With our homepage refreshed, we can start [adding todos](/images/blog/rust-htmx-askama/full_demo.mp4). I've expanded the network while we create a few todos to show off htmx making form requests for us and returning the askama templated hypertext back to us.
 Badda bing, badda boom, and we've got some todos!
 
 ## Wrapping up

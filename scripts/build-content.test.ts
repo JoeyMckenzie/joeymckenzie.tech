@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vite-plus/test';
 
-import { renderPost } from './build-content.ts';
+import { missingFiles, renderPost } from './build-content.ts';
 
 const post = (frontmatter: string, body = 'Hello.') => `---\n${frontmatter}\n---\n\n${body}\n`;
 const frontmatter = 'title: "Hello"\ndescription: "A post."\npubDate: 2025-02-13\ntags: [Rust, laravel]';
@@ -74,5 +74,24 @@ describe('renderPost', { timeout: 30_000 }, () => {
         await expect(renderPost('untitled.md', post('description: "A post."\npubDate: 2025-02-13'))).rejects.toThrow(
             'untitled.md has no `title`',
         );
+    });
+});
+
+describe('missingFiles', () => {
+    it('flags /images paths with no file in content/images, and media under any other root path', async () => {
+        const html = [
+            '<img src="/images/blog/who-is-json.webp">',
+            '<a href="/images/blog/rust-htmx-askama/full_demo.mp4">demo</a>',
+            '<a href="/images/blog/gone.webm">gone</a>',
+            '<a href="/assets/blog/old.webm">old</a>',
+            '<a href="/blog/another-post">a route</a>',
+            '<a href="/rss.xml">feed</a>',
+        ].join('');
+
+        expect(await missingFiles({ html, hero_image: '/images/nope.jpg' })).toEqual([
+            '/images/blog/gone.webm',
+            '/assets/blog/old.webm',
+            '/images/nope.jpg',
+        ]);
     });
 });

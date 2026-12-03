@@ -641,7 +641,7 @@ With all of our modal details in place, let's finally add the component to our `
 
 With everything wired up, let's go ahead and punch in a `ng serve` in the terminal of your choice and navigate to `localhost:4200`. Clicking on either of the buttons now closes the modal, and if we take a look at our Redux DevTools in the console, we can see the actions being dispatched:
 
-[Our full Ngrx-based Tailwind modal](/assets/blog/angular/modals/screen_grab.webm)
+[Our full Ngrx-based Tailwind modal](/images/blog/angular-modals/screen_grab.webm)
 
 You'll see in the above screencast I interact with the modal in a few ways:
 

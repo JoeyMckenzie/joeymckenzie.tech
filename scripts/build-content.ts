@@ -1,7 +1,7 @@
 // Renders every post in content/blog/ to HTML, highlighting code with Shiki's Tokyo Night theme, and writes one
 // manifest that `posts:import` loads into Postgres on deploy. Shiki runs here and only here, so pages serve
 // pre-highlighted HTML from the database and the browser never downloads a highlighter.
-import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
+import { access, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import rehypeShiki from '@shikijs/rehype';
@@ -17,6 +17,7 @@ import remarkRehype from 'remark-rehype';
 import { unified } from 'unified';
 
 const POSTS_DIR = 'content/blog';
+const IMAGES_DIR = 'content/images';
 const MANIFEST = 'bootstrap/content/posts.json';
 const WORDS_PER_MINUTE = 200;
 
@@ -96,11 +97,41 @@ const renderPost = async (filename: string, source: string): Promise<Post> => {
     };
 };
 
+const MEDIA = /\.(png|jpe?g|gif|webp|avif|svg|webm|mp4|mov|pdf)$/i;
+
+/**
+ * The files a post links or embeds that the site won't serve: an `/images/...` path with no file under
+ * content/images (the importer uploads only those), or any other root-relative media path, which nothing serves.
+ */
+const missingFiles = async (post: Pick<Post, 'html' | 'hero_image'>, imagesDir = IMAGES_DIR): Promise<string[]> => {
+    const paths = [...post.html.matchAll(/\b(?:src|href)="(\/[^"#?]*)"/g)].map((match) => match[1]);
+    if (post.hero_image?.startsWith('/')) paths.push(post.hero_image);
+
+    const missing = await Promise.all(
+        [...new Set(paths)].map(async (path) => {
+            if (!path.startsWith('/images/')) return MEDIA.test(path) ? path : null;
+            const found = await access(join(imagesDir, path.slice('/images/'.length))).then(
+                () => true,
+                () => false,
+            );
+            return found ? null : path;
+        }),
+    );
+    return missing.filter((path): path is string => path !== null);
+};
+
 const buildContent = async (): Promise<Post[]> => {
     const filenames = (await readdir(POSTS_DIR)).filter((filename) => filename.endsWith('.md')).sort();
     const posts = await Promise.all(
         filenames.map(async (filename) => renderPost(filename, await readFile(join(POSTS_DIR, filename), 'utf8'))),
     );
+
+    const broken = (
+        await Promise.all(
+            posts.map(async (post) => (await missingFiles(post)).map((path) => `${post.slug}.md links ${path}`)),
+        )
+    ).flat();
+    if (broken.length > 0) throw new Error(`Posts link files the site doesn't serve:\n${broken.join('\n')}`);
 
     await mkdir('bootstrap/content', { recursive: true });
     await writeFile(MANIFEST, JSON.stringify(posts));
@@ -113,5 +144,5 @@ if (import.meta.main) {
     console.log(`Rendered ${posts.length} posts to ${MANIFEST}`);
 }
 
-export { renderPost };
+export { missingFiles, renderPost };
 export type { Post };

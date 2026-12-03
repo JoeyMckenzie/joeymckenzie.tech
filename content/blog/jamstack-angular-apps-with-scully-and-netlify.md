@@ -685,7 +685,7 @@ Utilizing our helper methods again, since this is a POST request with more compl
 
 Nice! Now with our functions fully operational and our server running, let's start our Angular server (if it wasn't already running), and watch the magic happen:
 
-[Angular Netlify functions](/assets/blog/jamstack-angular-apps/scully-jamstack-running.webm)
+[Angular Netlify functions](/images/blog/jamstack-angular-apps/scully-jamstack-running.webm)
 
 We've got ourselves a working solution! So far we've spun up our Angular application that calls into our serverless functions, but we're missing one final piece to _truly_ be considered JAMstack:
 
