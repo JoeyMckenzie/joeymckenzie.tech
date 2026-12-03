@@ -28,6 +28,31 @@ void createInertiaApp({
     },
 });
 
+// Under the dev server, StyleX serves its rules at Vite's /virtual:stylex.css and links that only from HTML Vite
+// serves, but resources/views/app.html renders ours. Building the URL from import.meta.url's origin, not with
+// `new URL(path, import.meta.url)`, keeps Vite from rewriting it as an asset import.
+if (import.meta.hot && typeof document !== 'undefined') {
+    const href = `${new URL(import.meta.url).origin}/virtual:stylex.css`;
+    let sheet = Object.assign(document.createElement('link'), { rel: 'stylesheet', href });
+    document.head.append(sheet);
+    import.meta.hot.on('stylex:css-update', () => {
+        // Swap sheets once the new one loads, so the page never paints without styles.
+        const next = Object.assign(document.createElement('link'), {
+            rel: 'stylesheet',
+            href: `${href}?t=${Date.now()}`,
+        });
+        next.addEventListener(
+            'load',
+            () => {
+                sheet.remove();
+                sheet = next;
+            },
+            { once: true },
+        );
+        sheet.after(next);
+    });
+}
+
 if (import.meta.env.DEV && typeof document !== 'undefined') {
     document.addEventListener('laravel:restarted', (event) => {
         event.preventDefault();
