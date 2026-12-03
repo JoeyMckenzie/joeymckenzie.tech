@@ -1,16 +1,16 @@
 ---
 id: BLOG-9
 title: Move joeymckenzie.tech DNS from Cloudflare Pages to Laravel Cloud
-status: In Progress
+status: Done
 assignee:
   - '@amp'
 created_date: '2026-12-02T20:26:07Z'
-updated_date: '2026-12-03T00:45:24Z'
+updated_date: '2026-12-03T00:55:30Z'
 labels:
   - infra
 milestone: m-4
 dependencies: []
-ordinal: 9000
+ordinal: 30000
 ---
 
 ## Description

@@ -120,8 +120,9 @@ jobs:
             - name: Unit tests
               run: npm test
 
-            - name: Build content and assets
-              run: npm run build
+            # Production builds the SSR bundle too, so a page that can't render on the server fails here.
+            - name: Build content, assets, and the SSR bundle
+              run: npm run build:ssr
 
             # Shiki highlights posts in scripts/build-content.ts at build time; in the browser it has made pages slow.
             - name: Keep Shiki out of the browser bundle
